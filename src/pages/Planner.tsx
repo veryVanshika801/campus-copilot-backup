@@ -7,9 +7,12 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
+import { MOTION_EASE } from '../components/MotionPrimitives';
+import { OrbitLoader } from '../components/OrbitLoader';
 import { PageHeader } from '../components/PageHeader';
-import { EmptyState, LoadingSpinner, StatusText } from '../components/UiPrimitives';
+import { EmptyState, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { StudyTask } from '../types';
@@ -195,52 +198,74 @@ export const Planner: React.FC = () => {
             onChange={(e) => setAiPrompt(e.target.value)}
             aria-label="Study plan generation prompt"
             placeholder="e.g., Generate a study plan for my upcoming DBMS examination."
-            className="flex-1 min-h-[44px] px-4 py-2 rounded-lg border border-[#242933] bg-[#15181D] text-sm text-white placeholder:text-white/50 focus:border-[#FF8A00] focus:outline-none"
+            className="flex-1 min-h-[44px] px-4 py-2 rounded-lg border border-[#242933] bg-[#15181D] text-sm text-white placeholder:text-white/50 focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.16)] focus:outline-none transition-all duration-150"
           />
           <PrimaryButton type="submit" size="lg" loading={generatingPlan}>
             Generate Plan
           </PrimaryButton>
         </form>
 
-        {generatingPlan && (
-          <div className="mt-4">
-            <LoadingSpinner label="Analyzing syllabus units and timetable gaps..." />
-          </div>
-        )}
+        <AnimatePresence>
+          {generatingPlan && (
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-4"
+            >
+              <OrbitLoader size="sm" label="Analyzing syllabus units and timetable gaps..." />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {generatedPreview && !generatingPlan && (
-          <div className="mt-5 pt-5 border-t border-[#242933]">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <span className="text-xs font-semibold text-[#F4B740]">
-                Generated 3-Session Revision Schedule
-              </span>
-              <div className="flex items-center gap-2">
-                <SecondaryButton size="sm" onClick={() => setGeneratedPreview(null)}>
-                  Dismiss
-                </SecondaryButton>
-                <PrimaryButton size="sm" onClick={handleApplyGeneratedPlan}>
-                  Add All to My Planner
-                </PrimaryButton>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {generatedPreview.map((blk) => (
-                <div
-                  key={blk.id}
-                  className="rounded-lg border border-[#242933] bg-[#15181D] p-4"
-                >
-                  <div className="text-xs text-[#FF8A00] font-semibold mb-1">
-                    {blk.day} · {blk.timeSlot}
-                  </div>
-                  <div className="text-sm font-semibold text-white mb-1">{blk.title}</div>
-                  <div className="text-xs text-white/65">
-                    {blk.courseCode} · {blk.durationMinutes} mins
-                  </div>
+        <AnimatePresence>
+          {generatedPreview && !generatingPlan && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: MOTION_EASE }}
+              className="mt-5 pt-5 border-t border-[#242933]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <span className="text-xs font-semibold text-[#F4B740]">
+                  Generated 3-Session Revision Schedule
+                </span>
+                <div className="flex items-center gap-2">
+                  <SecondaryButton
+                    size="sm"
+                    onClick={() => setGeneratedPreview(null)}
+                    className="!bg-[#15181D] !border-[#242933] !text-white hover:!bg-[#1E222A]"
+                  >
+                    Dismiss
+                  </SecondaryButton>
+                  <PrimaryButton size="sm" onClick={handleApplyGeneratedPlan}>
+                    Add All to My Planner
+                  </PrimaryButton>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {generatedPreview.map((blk, idx) => (
+                  <motion.div
+                    key={blk.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, delay: idx * 0.05, ease: MOTION_EASE }}
+                    className="rounded-lg border border-[#242933] bg-[#15181D] p-4"
+                  >
+                    <div className="text-xs text-[#FF8A00] font-semibold mb-1">
+                      {blk.day} · {blk.timeSlot}
+                    </div>
+                    <div className="text-sm font-semibold text-white mb-1">{blk.title}</div>
+                    <div className="text-xs text-white/65">
+                      {blk.courseCode} · {blk.durationMinutes} mins
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* MAIN GRID */}
@@ -257,20 +282,31 @@ export const Planner: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F6F0] dark:bg-[#111318] self-start sm:self-auto">
-              {(['all', 'pending', 'completed'] as const).map((filterKey) => (
-                <button
-                  key={filterKey}
-                  type="button"
-                  onClick={() => setTaskFilter(filterKey)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
-                    taskFilter === filterKey
-                      ? 'bg-white dark:bg-[#15181D] text-[#171717] dark:text-white shadow-sm'
-                      : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white'
-                  }`}
-                >
-                  {filterKey}
-                </button>
-              ))}
+              {(['all', 'pending', 'completed'] as const).map((filterKey) => {
+                const active = taskFilter === filterKey;
+                return (
+                  <button
+                    key={filterKey}
+                    type="button"
+                    onClick={() => setTaskFilter(filterKey)}
+                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
+                      active
+                        ? 'text-[#171717] dark:text-white'
+                        : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="planner-filter-tab"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-md bg-white dark:bg-[#15181D] shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{filterKey}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -319,48 +355,64 @@ export const Planner: React.FC = () => {
             />
           ) : (
             <div className="space-y-3">
-              {filteredTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="flex items-start justify-between gap-4 p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0]/70 dark:bg-[#111318]"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleStudyTask(task.id)}
-                      aria-label={`Mark ${task.title} as ${task.completed ? 'pending' : 'completed'}`}
-                      className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                        task.completed
-                          ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
-                          : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
-                      }`}
-                    >
-                      {task.completed && <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
-                    </button>
-                    <div className="min-w-0">
-                      <p
-                        className={`text-sm font-semibold ${
+              <AnimatePresence initial={false}>
+                {filteredTasks.map((task) => (
+                  <motion.div
+                    key={task.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: MOTION_EASE }}
+                    className="flex items-start justify-between gap-4 p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0]/70 dark:bg-[#111318] transition-colors"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleStudyTask(task.id)}
+                        aria-label={`Mark ${task.title} as ${task.completed ? 'pending' : 'completed'}`}
+                        className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90 cursor-pointer ${
                           task.completed
-                            ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
-                            : 'text-[#171717] dark:text-[#F8F6F0]'
+                            ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
+                            : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
                         }`}
                       >
-                        {task.title}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                        <span className="font-semibold text-[#FF8A00]">{task.courseCode}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{task.day}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono-tabular">{task.timeSlot}</span>
+                        {task.completed && (
+                          <motion.span
+                            initial={{ scale: 0.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.16 }}
+                            className="inline-flex"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </motion.span>
+                        )}
+                      </button>
+                      <div className="min-w-0">
+                        <p
+                          className={`text-sm font-semibold transition-colors ${
+                            task.completed
+                              ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
+                              : 'text-[#171717] dark:text-[#F8F6F0]'
+                          }`}
+                        >
+                          {task.title}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+                          <span className="font-semibold text-[#FF8A00]">{task.courseCode}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{task.day}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono-tabular">{task.timeSlot}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <span className="font-mono-tabular text-xs text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
-                    {task.durationMinutes}m
-                  </span>
-                </div>
-              ))}
+                    <span className="font-mono-tabular text-xs text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
+                      {task.durationMinutes}m
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           )}
         </section>
@@ -375,10 +427,14 @@ export const Planner: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {examinations.map((exm) => (
+              {examinations.map((exm, idx) => (
                 <div
                   key={exm.id}
-                  className="p-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]"
+                  className={`p-3.5 rounded-lg border ${
+                    idx === 0
+                      ? 'border-[#FF8A00]/45 bg-[#FFFBF5] dark:bg-[#1A1612]'
+                      : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
@@ -417,9 +473,11 @@ export const Planner: React.FC = () => {
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
-                      <div
-                        className="h-full bg-[#FF8A00] transition-all duration-500 ease-out"
-                        style={{ width: `${pct}%` }}
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 0.55, ease: MOTION_EASE }}
+                        className="h-full bg-[#FF8A00]"
                       />
                     </div>
                   </div>
@@ -449,7 +507,7 @@ export const Planner: React.FC = () => {
                   type="button"
                   onClick={() => toggleAssignmentStatus(asg.id)}
                   aria-label={`Toggle ${asg.title}`}
-                  className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                  className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90 cursor-pointer ${
                     asg.status === 'completed'
                       ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
                       : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
@@ -461,7 +519,7 @@ export const Planner: React.FC = () => {
                 </button>
                 <div>
                   <h3
-                    className={`text-sm font-semibold ${
+                    className={`text-sm font-semibold transition-colors ${
                       asg.status === 'completed'
                         ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
                         : 'text-[#171717] dark:text-[#F8F6F0]'

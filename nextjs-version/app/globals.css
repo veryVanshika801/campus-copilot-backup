@@ -134,6 +134,56 @@ body {
   }
 }
 
+@keyframes nebulaDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.04);
+    opacity: 0.65;
+  }
+}
+
+@keyframes ambientGlowPulse {
+  0%,
+  100% {
+    opacity: 0.44;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes particleDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(8px, -16px, 0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-4px, -32px, 0);
+    opacity: 0.12;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .animate-earth-spin {
   animation: earthSpin 36s linear infinite;
   will-change: transform;
@@ -164,6 +214,25 @@ body {
   will-change: transform, opacity;
 }
 
+.animate-nebula-drift {
+  animation: nebulaDrift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-glow {
+  animation: ambientGlowPulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-particle-drift {
+  animation: particleDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -174,7 +243,12 @@ body {
   .animate-orbit-slow,
   .animate-orbit-medium,
   .animate-orbit-fast,
-  .animate-star-twinkle {
+  .animate-star-twinkle,
+  .animate-nebula-drift,
+  .animate-ambient-glow,
+  .animate-particle-drift,
+  .animate-fade-slide-up {
     animation: none !important;
   }
 }
+

@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, MapPin, Users } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
 import { Modal } from '../components/Modal';
+import { MOTION_EASE } from '../components/MotionPrimitives';
 import { PageHeader } from '../components/PageHeader';
 import { SafeImage } from '../components/SafeImage';
 import { EmptyState, SearchBar } from '../components/UiPrimitives';
@@ -61,7 +63,7 @@ export const Events: React.FC = () => {
               key={cat}
               type="button"
               onClick={() => setSelectedCat(cat)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
                 selectedCat === cat
                   ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
                   : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
@@ -99,72 +101,79 @@ export const Events: React.FC = () => {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredEvents.map((evt) => (
-            <article
-              key={evt.id}
-              className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] overflow-hidden flex flex-col justify-between"
-            >
-              <div>
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B0D10]">
-                  <SafeImage
-                    src={evt.imageUrl}
-                    alt={evt.title}
-                    className="w-full h-full object-cover"
-                    fallbackLabel={evt.category}
-                  />
-                </div>
-
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-2">
-                    <span className="font-semibold text-[#FF8A00]">{evt.category}</span>
-                    <span className="font-mono-tabular">{evt.seatsLeft} seats left</span>
+          <AnimatePresence>
+            {filteredEvents.map((evt, idx) => (
+              <motion.article
+                key={evt.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.04, 0.2), ease: MOTION_EASE }}
+                className="group rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-[#FF8A00]/65 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(23,23,23,0.06)]"
+              >
+                <div>
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B0D10]">
+                    <SafeImage
+                      src={evt.imageUrl}
+                      alt={evt.title}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      fallbackLabel={evt.category}
+                    />
                   </div>
 
-                  <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-2">
-                    {evt.title}
-                  </h2>
-
-                  <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed line-clamp-2 mb-4">
-                    {evt.description}
-                  </p>
-
-                  <div className="space-y-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-[#FF8A00] shrink-0" aria-hidden="true" />
-                      <span>
-                        {evt.date} · {evt.time}
-                      </span>
+                  <div className="p-6">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                      <span className="font-semibold text-[#FF8A00]">{evt.category}</span>
+                      <span className="font-mono-tabular">{evt.seatsLeft} seats left</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{evt.venue}</span>
+
+                    <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-2">
+                      {evt.title}
+                    </h2>
+
+                    <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed line-clamp-2 mb-4">
+                      {evt.description}
+                    </p>
+
+                    <div className="space-y-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-3.5 h-3.5 text-[#FF8A00] shrink-0" aria-hidden="true" />
+                        <span>
+                          {evt.date} · {evt.time}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{evt.venue}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="px-6 pb-5 pt-3.5 border-t border-[#E6E2D8] dark:border-[#242933] flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setDetailEvent(evt)}
-                  className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white cursor-pointer"
-                >
-                  View details
-                </button>
+                <div className="px-6 pb-5 pt-3.5 border-t border-[#E6E2D8] dark:border-[#242933] flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDetailEvent(evt)}
+                    className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    View details
+                  </button>
 
-                {evt.registered ? (
-                  <SecondaryButton size="sm" onClick={() => handleRegister(evt)}>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9B6B]" aria-hidden="true" />
-                    <span>Registered</span>
-                  </SecondaryButton>
-                ) : (
-                  <PrimaryButton size="sm" onClick={() => handleRegister(evt)}>
-                    Register
-                  </PrimaryButton>
-                )}
-              </div>
-            </article>
-          ))}
+                  {evt.registered ? (
+                    <SecondaryButton size="sm" onClick={() => handleRegister(evt)}>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9B6B]" aria-hidden="true" />
+                      <span>Registered</span>
+                    </SecondaryButton>
+                  ) : (
+                    <PrimaryButton size="sm" onClick={() => handleRegister(evt)}>
+                      Register
+                    </PrimaryButton>
+                  )}
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
         </div>
       )}
 

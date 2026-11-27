@@ -170,6 +170,13 @@ const STARS = [
   { top: '84%', left: '74%', size: 2.5, delay: '2.0s', duration: '3.7s' },
 ];
 
+const PARTICLES = [
+  { top: '24%', left: '56%', size: 3, delay: '0s', duration: '12s' },
+  { top: '42%', left: '78%', size: 2.5, delay: '2.4s', duration: '14s' },
+  { top: '66%', left: '62%', size: 3, delay: '1.3s', duration: '11s' },
+  { top: '74%', left: '84%', size: 2, delay: '3.8s', duration: '13s' },
+];
+
 function computeAttendanceStatus(attended: number, total: number, threshold = 75) {
   const pct = total > 0 ? Math.round((attended / total) * 1000) / 10 : 100;
   const ratio = threshold / 100;
@@ -347,11 +354,19 @@ export const CampusOrbitDemo: React.FC = () => {
           id="home"
           className="relative min-h-[640px] lg:min-h-[88vh] flex flex-col justify-between bg-[#0B0D10] text-white overflow-hidden"
         >
-          {/* Animated Cosmic Earth, Orbital Rings & Twinkling Stars */}
+          {/* Animated Cosmic Earth, Orbital Rings, Nebula & Twinkling Stars */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden select-none"
           >
+            <div
+              className="absolute right-[-16%] sm:right-[-4%] top-[8%] w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] rounded-full animate-nebula-drift"
+              style={{
+                background:
+                  'radial-gradient(circle at 46% 44%, rgba(255, 138, 0, 0.14) 0%, rgba(244, 183, 64, 0.06) 36%, rgba(11, 13, 16, 0) 70%)',
+              }}
+            />
+
             {STARS.map((star, idx) => (
               <span
                 key={idx}
@@ -367,8 +382,23 @@ export const CampusOrbitDemo: React.FC = () => {
               />
             ))}
 
+            {PARTICLES.map((p, idx) => (
+              <span
+                key={`p-${idx}`}
+                className="absolute rounded-full bg-[#F4B740]/60 animate-particle-drift"
+                style={{
+                  top: p.top,
+                  left: p.left,
+                  width: `${p.size}px`,
+                  height: `${p.size}px`,
+                  animationDelay: p.delay,
+                  animationDuration: p.duration,
+                }}
+              />
+            ))}
+
             <div
-              className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] lg:w-[620px] lg:h-[620px] rounded-full opacity-55"
+              className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] lg:w-[620px] lg:h-[620px] rounded-full animate-ambient-glow"
               style={{
                 background:
                   'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.28) 0%, rgba(255, 106, 42, 0.12) 40%, rgba(11, 13, 16, 0) 72%)',
@@ -476,23 +506,29 @@ export const CampusOrbitDemo: React.FC = () => {
 
           <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-14">
             <div className="max-w-2xl">
-              <h1 className="heading-hero text-balance mb-6">
+              <h1 className="heading-hero text-balance mb-6 animate-fade-slide-up">
                 YOUR CAMPUS.
                 <br />
                 YOUR <span className="italic text-[#FF8A00]">UNIVERSE.</span>
               </h1>
 
-              <p className="text-base sm:text-[17px] text-white/80 leading-relaxed max-w-xl mb-10">
+              <p
+                className="text-base sm:text-[17px] text-white/80 leading-relaxed max-w-xl mb-10 animate-fade-slide-up"
+                style={{ animationDelay: '90ms' }}
+              >
                 Meet CampusOrbit — your intelligent academic companion. Manage your studies,
                 understand college documents, track attendance thresholds, and experience a smarter
                 campus journey from one editorial workspace.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div
+                className="flex flex-wrap items-center gap-4 animate-fade-slide-up"
+                style={{ animationDelay: '170ms' }}
+              >
                 <button
                   type="button"
                   onClick={() => scrollToSection('preview')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 shadow-[0_4px_20px_rgba(255,138,0,0.28)] text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] shadow-[0_6px_22px_rgba(255,138,0,0.3)] text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
                 >
                   <span>Launch Sandbox</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -501,7 +537,7 @@ export const CampusOrbitDemo: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => scrollToSection('features')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 active:translate-y-0 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
                 >
                   Explore Capabilities
                 </button>
@@ -550,14 +586,14 @@ export const CampusOrbitDemo: React.FC = () => {
               {FEATURES.map((feat) => (
                 <article
                   key={feat.num}
-                  className={`rounded-xl border border-[#E6E2D8] bg-white p-7 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
+                  className={`group rounded-xl border border-[#E6E2D8] bg-white p-7 flex flex-col justify-between transition-all duration-200 hover:border-[#FF8A00]/65 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(23,23,23,0.06)] ${feat.span}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-5">
                       <span className="font-mono-tabular text-xs font-semibold text-[#6B7280]">
                         {feat.num}
                       </span>
-                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00]">
+                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00] transition-transform duration-200 group-hover:scale-105">
                         {renderFeatureIcon(feat.icon)}
                       </div>
                     </div>

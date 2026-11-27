@@ -11,11 +11,12 @@ import {
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
 import { CosmicEarthVisual } from '../components/CosmicEarthVisual';
+import { AnimatedCounter, FadeSlideUp, MOTION_EASE } from '../components/MotionPrimitives';
 import { PublicLayout } from '../layouts/PublicLayout';
 
 const FEATURES = [
@@ -152,7 +153,7 @@ export const Landing: React.FC = () => {
         id="home"
         className="relative min-h-[calc(100vh-3.5rem)] lg:min-h-screen flex flex-col justify-between bg-[#0B0D10] text-white overflow-hidden"
       >
-        {/* Animated Rotating Earth, Orbital Rings, Satellites & Twinkling Stars */}
+        {/* Animated Rotating Earth, Orbital Rings, Satellites, Particles & Nebula */}
         <CosmicEarthVisual />
 
         {/* Readability Gradient Scrim behind left editorial column */}
@@ -165,7 +166,7 @@ export const Landing: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.45, ease: MOTION_EASE }}
           className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-8 sm:pt-12 flex items-center justify-between gap-6"
         >
           <div className="text-eyebrow text-[#F4B740]">
@@ -184,21 +185,37 @@ export const Landing: React.FC = () => {
         {/* Hero Main Content */}
         <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-14 sm:py-16">
           <div className="max-w-2xl">
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="heading-hero text-white text-balance mb-7"
-            >
-              YOUR CAMPUS.
-              <br />
-              YOUR <span className="italic font-semibold text-[#FF8A00]">UNIVERSE.</span>
-            </motion.h1>
+            <h1 className="heading-hero text-white text-balance mb-7">
+              <motion.span
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.06, ease: MOTION_EASE }}
+                className="block"
+              >
+                YOUR CAMPUS.
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.14, ease: MOTION_EASE }}
+                className="block"
+              >
+                YOUR{' '}
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.65, delay: 0.24, ease: MOTION_EASE }}
+                  className="italic font-semibold text-[#FF8A00]"
+                >
+                  UNIVERSE.
+                </motion.span>
+              </motion.span>
+            </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.48, delay: 0.22, ease: MOTION_EASE }}
               className="text-base sm:text-[17px] text-white/80 leading-[1.7] max-w-xl mb-10"
             >
               Meet CampusOrbit – your intelligent academic companion. Manage your studies,
@@ -209,7 +226,7 @@ export const Landing: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.48, delay: 0.3, ease: MOTION_EASE }}
               className="flex flex-wrap items-center gap-4"
             >
               <PrimaryButton
@@ -224,7 +241,7 @@ export const Landing: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollToSection('features')}
-                className="font-sans-ui inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                className="font-sans-ui inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:border-white/40 hover:-translate-y-0.5 active:translate-y-0 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
               >
                 Explore Features
               </button>
@@ -236,7 +253,7 @@ export const Landing: React.FC = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.32 }}
+          transition={{ duration: 0.5, delay: 0.36 }}
           className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-t border-white/10 pt-6"
         >
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-meta text-white/75">
@@ -249,10 +266,13 @@ export const Landing: React.FC = () => {
             type="button"
             onClick={() => scrollToSection('features')}
             aria-label="Scroll to features"
-            className="inline-flex items-center gap-2 text-xs font-medium text-white/80 hover:text-[#FF8A00] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
+            className="group inline-flex items-center gap-2 text-xs font-medium text-white/80 hover:text-[#FF8A00] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
           >
             <span>Scroll to explore</span>
-            <ArrowDown className="w-4 h-4" aria-hidden="true" />
+            <ArrowDown
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
+              aria-hidden="true"
+            />
           </button>
         </motion.div>
       </section>
@@ -260,7 +280,10 @@ export const Landing: React.FC = () => {
       {/* SECTION 2: FEATURES BENTO GRID */}
       <section id="features" className="bg-[#F8F6F0] text-[#171717] py-24 sm:py-28 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#E6E2D8]">
+          <FadeSlideUp
+            viewportOnce
+            className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#E6E2D8]"
+          >
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -275,7 +298,7 @@ export const Landing: React.FC = () => {
               Designed for high-stakes semester weeks where missing one revised circular or one
               attendance threshold costs an entire course.
             </p>
-          </div>
+          </FadeSlideUp>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {FEATURES.map((feat, idx) => {
@@ -286,15 +309,15 @@ export const Landing: React.FC = () => {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-xl border border-[#E6E2D8] bg-white p-7 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
+                  transition={{ duration: 0.35, delay: idx * 0.055, ease: MOTION_EASE }}
+                  className={`group rounded-xl border border-[#E6E2D8] bg-white p-7 sm:p-8 flex flex-col justify-between transition-all duration-200 hover:border-[#FF8A00]/65 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(23,23,23,0.06)] ${feat.span}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-6">
                       <span className="font-mono-tabular text-xs font-semibold text-[#6B7280]">
                         {feat.num}
                       </span>
-                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00]">
+                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00] transition-transform duration-200 group-hover:scale-105">
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
                     </div>
@@ -319,7 +342,7 @@ export const Landing: React.FC = () => {
         className="bg-white text-[#171717] py-24 sm:py-28 px-6 sm:px-10 border-t border-[#E6E2D8]"
       >
         <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-14">
+          <FadeSlideUp viewportOnce className="max-w-2xl mb-14">
             <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
               <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               <span>How It Works</span>
@@ -328,7 +351,7 @@ export const Landing: React.FC = () => {
               From scattered PDF circulars to{' '}
               <span className="italic text-[#FF8A00]">clear daily</span> decisions.
             </h2>
-          </div>
+          </FadeSlideUp>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-9">
             {WORKFLOW_STEPS.map((item, idx) => (
@@ -337,7 +360,7 @@ export const Landing: React.FC = () => {
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: idx * 0.08 }}
+                transition={{ duration: 0.35, delay: idx * 0.08, ease: MOTION_EASE }}
                 className="pt-7 border-t-2 border-[#171717]"
               >
                 <div className="font-mono-tabular text-xs font-semibold tracking-wider text-[#FF8A00] mb-3">
@@ -356,7 +379,10 @@ export const Landing: React.FC = () => {
       {/* SECTION 4: AI AGENTS INTERACTIVE ARCHITECTURE */}
       <section id="ai-agents" className="bg-[#0B0D10] text-white py-24 sm:py-28 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#242933]">
+          <FadeSlideUp
+            viewportOnce
+            className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#242933]"
+          >
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740] mb-3">
                 <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
@@ -371,7 +397,7 @@ export const Landing: React.FC = () => {
               Select an agent below to inspect how CampusOrbit separates document RAG retrieval
               from deterministic academic math.
             </p>
-          </div>
+          </FadeSlideUp>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-5 space-y-3">
@@ -382,13 +408,21 @@ export const Landing: React.FC = () => {
                     key={agent.name}
                     type="button"
                     onClick={() => setSelectedAgentIdx(index)}
-                    className={`w-full text-left p-4 sm:p-5 rounded-xl border transition-all duration-150 cursor-pointer ${
+                    className={`relative w-full text-left p-4 sm:p-5 rounded-xl border transition-all duration-150 cursor-pointer ${
                       active
-                        ? 'bg-[#15181D] border-[#FF8A00] text-white shadow-[0_0_16px_rgba(255,138,0,0.12)]'
+                        ? 'border-[#FF8A00] text-white shadow-[0_0_20px_rgba(255,138,0,0.14)]'
                         : 'bg-[#111318] border-[#242933] text-white/75 hover:border-white/30 hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
+                    {active && (
+                      <motion.span
+                        layoutId="landing-agent-active"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-xl bg-[#15181D]"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-between gap-3">
                       <span className="font-display text-xl font-semibold">{agent.name}</span>
                       <span className="font-mono-tabular text-xs text-[#FF8A00]">
                         0{index + 1}
@@ -399,31 +433,39 @@ export const Landing: React.FC = () => {
               })}
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-[#242933] bg-[#15181D] p-7 sm:p-8 flex flex-col justify-between">
-              <div>
-                <div className="text-eyebrow text-[#F4B740] mb-2">
-                  Active Agent Specification
-                </div>
-                <h3 className="font-display text-3xl font-semibold text-white mb-3">
-                  {currentAgent.name}
-                </h3>
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-7">
-                  {currentAgent.role}
-                </p>
+            <div className="lg:col-span-7 rounded-xl border border-[#242933] bg-[#15181D] p-7 sm:p-8 flex flex-col justify-between overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentAgent.name}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: MOTION_EASE }}
+                >
+                  <div className="text-eyebrow text-[#F4B740] mb-2">
+                    Active Agent Specification
+                  </div>
+                  <h3 className="font-display text-3xl font-semibold text-white mb-3">
+                    {currentAgent.name}
+                  </h3>
+                  <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-7">
+                    {currentAgent.role}
+                  </p>
 
-                <div className="space-y-4 pt-6 border-t border-[#242933]">
-                  <div>
-                    <div className="text-meta text-white/60 mb-1">Sample Query</div>
-                    <p className="text-sm font-medium text-white">“{currentAgent.sampleQuery}”</p>
+                  <div className="space-y-4 pt-6 border-t border-[#242933]">
+                    <div>
+                      <div className="text-meta text-white/60 mb-1">Sample Query</div>
+                      <p className="text-sm font-medium text-white">“{currentAgent.sampleQuery}”</p>
+                    </div>
+                    <div>
+                      <div className="text-meta text-white/60 mb-1">Verified Outcome</div>
+                      <p className="text-sm text-[#2E9B6B] font-semibold">
+                        {currentAgent.sampleOutcome}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-meta text-white/60 mb-1">Verified Outcome</div>
-                    <p className="text-sm text-[#2E9B6B] font-semibold">
-                      {currentAgent.sampleOutcome}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                </motion.div>
+              </AnimatePresence>
 
               <div className="mt-8 pt-6 border-t border-[#242933] flex flex-wrap items-center justify-between gap-4">
                 <span className="text-meta text-white/65">
@@ -441,7 +483,7 @@ export const Landing: React.FC = () => {
       {/* SECTION 5: ABOUT & FINAL CONVERSION */}
       <section id="about" className="bg-[#F8F6F0] text-[#171717] py-24 sm:py-28 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
+          <FadeSlideUp viewportOnce className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>About CampusOrbit</span>
@@ -464,41 +506,39 @@ export const Landing: React.FC = () => {
                 Create Account
               </SecondaryButton>
             </div>
-          </div>
+          </FadeSlideUp>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
-              <div className="font-display text-4xl font-semibold tabular-nums text-[#171717] mb-1.5">
-                5
-              </div>
-              <div className="text-meta font-medium text-[#6B7280]">
-                Core academic modules unified
-              </div>
-            </div>
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
-              <div className="font-display text-4xl font-semibold tabular-nums text-[#FF8A00] mb-1.5">
-                75%
-              </div>
-              <div className="text-meta font-medium text-[#6B7280]">
-                Automated attendance threshold tracking
-              </div>
-            </div>
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
-              <div className="font-display text-4xl font-semibold tabular-nums text-[#171717] mb-1.5">
-                100%
-              </div>
-              <div className="text-meta font-medium text-[#6B7280]">
-                Deterministic JS math for class skips
-              </div>
-            </div>
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
-              <div className="font-display text-4xl font-semibold tabular-nums text-[#2E9B6B] mb-1.5">
-                11
-              </div>
-              <div className="text-meta font-medium text-[#6B7280]">
-                Flask REST API contracts ready
-              </div>
-            </div>
+            {[
+              { value: 5, suffix: '', label: 'Core academic modules unified', color: 'text-[#171717]' },
+              {
+                value: 75,
+                suffix: '%',
+                label: 'Automated attendance threshold tracking',
+                color: 'text-[#FF8A00]',
+              },
+              {
+                value: 100,
+                suffix: '%',
+                label: 'Deterministic JS math for class skips',
+                color: 'text-[#171717]',
+              },
+              { value: 11, suffix: '', label: 'Flask REST API contracts ready', color: 'text-[#2E9B6B]' },
+            ].map((stat, idx) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.32, delay: idx * 0.06, ease: MOTION_EASE }}
+                className="rounded-xl border border-[#E6E2D8] bg-white p-6 transition-all duration-200 hover:border-[#FF8A00]/55 hover:-translate-y-0.5"
+              >
+                <div className={`font-display text-4xl font-semibold tabular-nums mb-1.5 ${stat.color}`}>
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                </div>
+                <div className="text-meta font-medium text-[#6B7280]">{stat.label}</div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>

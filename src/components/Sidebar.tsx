@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -28,6 +28,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { BrandLogo } from './BrandLogo';
 import { ConfirmationDialog } from './Modal';
+import { MOTION_EASE } from './MotionPrimitives';
 
 export interface NavItemConfig {
   id: string;
@@ -59,6 +60,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { unreadCount, logout, user } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+
+  // Close mobile drawer automatically on route changes
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  // Prevent background scrolling while mobile drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
   const publicItems: NavItemConfig[] = [
     { id: 'home', label: 'Home', icon: Home, sectionId: 'home' },
@@ -129,27 +145,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => handleItemClick(item)}
           aria-current={active ? 'page' : undefined}
-          className={`font-sans-ui w-full flex items-center gap-3 rounded-lg min-h-[42px] px-3.5 py-2 text-[14px] font-medium tracking-[0.01em] transition-all duration-150 whitespace-nowrap cursor-pointer ${
+          className={`relative font-sans-ui w-full flex items-center gap-3 rounded-lg min-h-[42px] px-3.5 py-2 text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 whitespace-nowrap cursor-pointer ${
             item.highlight
-              ? 'bg-[#FF8A00] hover:bg-[#FF6A2A] text-white shadow-[0_4px_14px_rgba(255,138,0,0.22)]'
+              ? 'bg-[#FF8A00] hover:bg-[#FF6A2A] text-white shadow-[0_4px_14px_rgba(255,138,0,0.22)] hover:-translate-y-0.5 transition-all'
               : active
-              ? 'bg-[#15181D] text-white border border-[#FF8A00]/55 shadow-[0_0_16px_rgba(255,138,0,0.14)]'
-              : 'text-[#B4B9C4] hover:text-white hover:bg-white/[0.06] border border-transparent'
+              ? 'text-white'
+              : 'text-[#B4B9C4] hover:text-white hover:bg-white/[0.06]'
           } ${isCollapsed ? 'justify-center px-0' : ''}`}
         >
+          {active && !item.highlight && (
+            <motion.span
+              layoutId={isMobile ? 'sidebar-active-mobile' : `sidebar-active-${mode}`}
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-lg bg-[#15181D] border border-[#FF8A00]/55 shadow-[0_0_16px_rgba(255,138,0,0.14)]"
+            />
+          )}
+
           <Icon
-            className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+            className={`relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${
               item.highlight
                 ? 'text-white'
                 : active
                 ? 'text-[#FF8A00]'
-                : 'text-[#9CA3AF] group-hover:text-white'
+                : 'text-[#9CA3AF] group-hover:text-[#FF8A00]'
             }`}
             aria-hidden="true"
           />
-          {!isCollapsed && <span className="truncate">{item.label}</span>}
+          {!isCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
           {!isCollapsed && typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
-            <span className="ml-auto font-mono-tabular text-[11px] font-semibold text-[#FF8A00]">
+            <span className="relative z-10 ml-auto font-mono-tabular text-[11px] font-semibold text-[#FF8A00]">
               {item.badgeCount}
             </span>
           )}
@@ -158,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {isCollapsed && (
           <div
             role="tooltip"
-            className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#15181D] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
+            className="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#15181D] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
           >
             {item.label}
             {typeof item.badgeCount === 'number' && item.badgeCount > 0
@@ -198,7 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="p-2 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/10 cursor-pointer"
+              className="p-2 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -279,7 +304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {isCollapsed && (
                 <div
                   role="tooltip"
-                  className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#171A21] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
+                  className="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#171A21] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
                 >
                   Logout
                 </div>
@@ -294,7 +319,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Mobile Compact Top Header Bar */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-[#0B0D10] border-b border-[#1C2029] px-4 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-[#0B0D10]/95 backdrop-blur-md border-b border-[#1C2029] px-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => navigate(mode === 'authenticated' ? '/dashboard' : '/')}
@@ -310,7 +335,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => navigate('/notifications')}
               aria-label="Notifications"
-              className="relative p-2.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+              className="relative p-2.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
               {unreadCount > 0 && (
@@ -324,7 +349,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="p-2.5 rounded-lg text-white hover:bg-white/10 cursor-pointer"
+            className="p-2.5 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -338,16 +363,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="lg:hidden fixed inset-0 z-50 flex bg-black/70"
+            transition={{ duration: 0.2 }}
+            className="lg:hidden fixed inset-0 z-50 flex bg-black/70 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           >
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="w-72 max-w-[85vw] h-full"
+              transition={{ duration: 0.24, ease: MOTION_EASE }}
+              className="w-72 max-w-[85vw] h-full shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {sidebarContent(true)}

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PrimaryButton } from '../components/Button';
+import { subtleShakeVariants } from '../components/MotionPrimitives';
 import { FormInput } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { AuthLayout } from '../layouts/AuthLayout';
@@ -39,6 +41,8 @@ export const Signup: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = () => {
@@ -59,7 +63,10 @@ export const Signup: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      setShakeKey((k) => k + 1);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -71,8 +78,11 @@ export const Signup: React.FC = () => {
         semester,
         password,
       });
+      setSucceeded(true);
       loginSuccess(response.user);
-      navigate('/dashboard');
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 260);
     } finally {
       setLoading(false);
     }
@@ -80,21 +90,28 @@ export const Signup: React.FC = () => {
 
   return (
     <AuthLayout subtitle="Create your CampusOrbit workspace with your USN to unify documents, attendance, and study schedules.">
-      <div className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-7 sm:p-8">
+      <motion.div
+        key={shakeKey}
+        variants={subtleShakeVariants}
+        initial="idle"
+        animate={shakeKey > 0 ? 'shake' : 'idle'}
+        className="rounded-2xl border border-white/12 bg-[#15181D]/78 backdrop-blur-xl p-7 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+      >
         <div className="mb-6">
           <p className="text-eyebrow text-[#FF8A00] mb-2">
             USN Onboarding (Demo Mode)
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#F8F6F0]">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
             Create Your <span className="italic text-[#FF8A00]">Account</span>
           </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
+          <p className="text-sm text-[#9CA3AF] mt-1.5 leading-relaxed">
             Register your academic profile using your University Seat Number.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <FormInput
+            variant="darkGlass"
             label="Full name"
             type="text"
             placeholder="Aarav Sharma"
@@ -105,6 +122,7 @@ export const Signup: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormInput
+              variant="darkGlass"
               label="College email"
               type="email"
               placeholder="name@college.edu"
@@ -113,6 +131,7 @@ export const Signup: React.FC = () => {
               error={errors.email}
             />
             <FormInput
+              variant="darkGlass"
               label="USN (University Seat Number)"
               type="text"
               placeholder="1NT24CS084"
@@ -127,7 +146,7 @@ export const Signup: React.FC = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="signup-department"
-                className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
+                className="block text-[13px] font-medium tracking-[0.01em] text-[#E5E7EB]"
               >
                 Department
               </label>
@@ -135,10 +154,10 @@ export const Signup: React.FC = () => {
                 id="signup-department"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#2A2F3A] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] focus:border-[#FF8A00] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-white/12 bg-[#0B0D10]/70 text-white focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.16)] focus:outline-none transition-all duration-150"
               >
                 {DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept}>
+                  <option key={dept} value={dept} className="bg-[#15181D] text-white">
                     {dept}
                   </option>
                 ))}
@@ -148,7 +167,7 @@ export const Signup: React.FC = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="signup-semester"
-                className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
+                className="block text-[13px] font-medium tracking-[0.01em] text-[#E5E7EB]"
               >
                 Semester
               </label>
@@ -156,10 +175,10 @@ export const Signup: React.FC = () => {
                 id="signup-semester"
                 value={semester}
                 onChange={(e) => setSemester(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#2A2F3A] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] focus:border-[#FF8A00] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-white/12 bg-[#0B0D10]/70 text-white focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.16)] focus:outline-none transition-all duration-150"
               >
                 {SEMESTERS.map((sem) => (
-                  <option key={sem} value={sem}>
+                  <option key={sem} value={sem} className="bg-[#15181D] text-white">
                     {sem}
                   </option>
                 ))}
@@ -168,6 +187,7 @@ export const Signup: React.FC = () => {
           </div>
 
           <FormInput
+            variant="darkGlass"
             label="Password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Minimum 8 characters"
@@ -179,18 +199,30 @@ export const Signup: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-[#9CA3AF] hover:text-white transition-colors cursor-pointer"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="w-4 h-4" aria-hidden="true" />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={showPassword ? 'eye-off' : 'eye'}
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.12 }}
+                    className="inline-flex"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </button>
             }
           />
 
           <FormInput
+            variant="darkGlass"
             label="Confirm password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Re-enter password"
@@ -199,18 +231,32 @@ export const Signup: React.FC = () => {
             error={errors.confirmPassword}
           />
 
-          <PrimaryButton type="submit" fullWidth size="lg" loading={loading} className="mt-2">
-            Create Account
+          <PrimaryButton
+            type="submit"
+            fullWidth
+            size="lg"
+            loading={loading}
+            disabled={succeeded}
+            className={`mt-2 ${succeeded ? '!bg-[#2E9B6B] shadow-[0_8px_24px_rgba(46,155,107,0.3)]' : ''}`}
+          >
+            {succeeded ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <span>Workspace Ready</span>
+              </>
+            ) : (
+              <span>Create Account</span>
+            )}
           </PrimaryButton>
         </form>
 
-        <p className="text-center text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-5">
+        <p className="text-center text-meta text-[#9CA3AF] mt-5">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#FF8A00] hover:underline">
+          <Link to="/login" className="font-semibold text-[#FF8A00] hover:text-[#F4B740] hover:underline">
             Sign in
           </Link>
         </p>
-      </div>
+      </motion.div>
     </AuthLayout>
   );
 };

@@ -9,10 +9,13 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryButton } from '../components/Button';
+import { MOTION_EASE } from '../components/MotionPrimitives';
+import { OrbitLoader } from '../components/OrbitLoader';
 import { PageHeader } from '../components/PageHeader';
-import { EmptyState, LoadingSpinner, SearchBar, StatusText } from '../components/UiPrimitives';
+import { EmptyState, SearchBar, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { documentService } from '../services/documentService';
@@ -37,6 +40,7 @@ export const Documents: React.FC = () => {
   const [selectedDocId, setSelectedDocId] = useState<string>(documents[0]?.id || '');
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadJustSucceeded, setUploadJustSucceeded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredDocs = useMemo(() => {
@@ -68,10 +72,13 @@ export const Documents: React.FC = () => {
     }
 
     setIsUploading(true);
+    setUploadJustSucceeded(false);
     try {
       const uploaded = await documentService.uploadDocument(file, uploadCategory);
       addDocument(uploaded);
       setSelectedDocId(uploaded.id);
+      setUploadJustSucceeded(true);
+      setTimeout(() => setUploadJustSucceeded(false), 1800);
       addToast({
         type: 'success',
         title: 'Document processed',
@@ -133,9 +140,9 @@ export const Documents: React.FC = () => {
                 setIsDragging(false);
                 handleFiles(e.dataTransfer.files);
               }}
-              className={`rounded-xl border-2 border-dashed p-7 text-center transition-colors ${
+              className={`rounded-xl border-2 border-dashed p-7 text-center transition-all duration-200 ${
                 isDragging
-                  ? 'border-[#FF8A00] bg-[#FF8A00]/8'
+                  ? 'border-[#FF8A00] bg-[#FF8A00]/10 scale-[1.01] shadow-[0_0_24px_rgba(255,138,0,0.14)]'
                   : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
               }`}
             >
@@ -150,30 +157,66 @@ export const Documents: React.FC = () => {
                 }}
               />
 
-              {isUploading ? (
-                <div className="py-4 flex justify-center">
-                  <LoadingSpinner label="Extracting dates and clauses..." />
-                </div>
-              ) : (
-                <>
-                  <div className="w-11 h-11 rounded-lg bg-[#0B0D10] text-[#FF8A00] flex items-center justify-center mx-auto mb-3">
-                    <FileUp className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <p className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] mb-1">
-                    Drag and drop a PDF notice here
-                  </p>
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
-                    Exam schedules, attendance circulars, or assignment rubrics
-                  </p>
-                  <PrimaryButton
-                    type="button"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
+              <AnimatePresence mode="wait">
+                {isUploading ? (
+                  <motion.div
+                    key="uploading"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="py-4 space-y-3 flex flex-col items-center"
                   >
-                    Choose PDF File
-                  </PrimaryButton>
-                </>
-              )}
+                    <OrbitLoader size="md" label="Extracting dates and clauses..." />
+                    <div className="w-48 h-1.5 rounded-full bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
+                      <motion.div
+                        initial={{ width: '10%' }}
+                        animate={{ width: '92%' }}
+                        transition={{ duration: 0.9, ease: MOTION_EASE }}
+                        className="h-full bg-[#FF8A00]"
+                      />
+                    </div>
+                  </motion.div>
+                ) : uploadJustSucceeded ? (
+                  <motion.div
+                    key="uploaded-ok"
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="py-4 flex flex-col items-center gap-2"
+                  >
+                    <div className="w-11 h-11 rounded-full bg-[#2E9B6B]/15 text-[#2E9B6B] flex items-center justify-center">
+                      <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                    </div>
+                    <p className="text-sm font-semibold text-[#2E9B6B]">
+                      Circular Indexed Successfully
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="idle"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-[#0B0D10] text-[#FF8A00] flex items-center justify-center mx-auto mb-3">
+                      <FileUp className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <p className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] mb-1">
+                      Drag and drop a PDF notice here
+                    </p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
+                      Exam schedules, attendance circulars, or assignment rubrics
+                    </p>
+                    <PrimaryButton
+                      type="button"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Choose PDF File
+                    </PrimaryButton>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </section>
@@ -193,10 +236,13 @@ export const Documents: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {documentInsights.map((ins) => (
-              <div
+            {documentInsights.map((ins, idx) => (
+              <motion.div
                 key={ins.id}
-                className={`rounded-lg border p-4 ${
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: idx * 0.05, ease: MOTION_EASE }}
+                className={`rounded-lg border p-4 transition-colors ${
                   ins.severity === 'critical'
                     ? 'border-[#E94F4F]/45 bg-[#E94F4F]/6'
                     : ins.severity === 'warning'
@@ -234,7 +280,7 @@ export const Documents: React.FC = () => {
                 <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] truncate">
                   Source: {ins.sourceDoc}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -250,7 +296,7 @@ export const Documents: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
                   active
                     ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
                     : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
@@ -294,13 +340,14 @@ export const Documents: React.FC = () => {
             filteredDocs.map((doc) => {
               const selected = activeDoc?.id === doc.id;
               return (
-                <button
+                <motion.button
                   key={doc.id}
+                  layout
                   type="button"
                   onClick={() => setSelectedDocId(doc.id)}
-                  className={`w-full text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-xl border p-4 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer ${
                     selected
-                      ? 'border-[#FF8A00] bg-[#FFFBF5] dark:bg-[#1A1612]'
+                      ? 'border-[#FF8A00] bg-[#FFFBF5] dark:bg-[#1A1612] shadow-[0_6px_18px_rgba(255,138,0,0.08)]'
                       : 'border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] hover:border-[#FF8A00]/65'
                   }`}
                 >
@@ -331,7 +378,7 @@ export const Documents: React.FC = () => {
                       {doc.pageCount} pages ({doc.sizeLabel})
                     </span>
                   </div>
-                </button>
+                </motion.button>
               );
             })
           )}
@@ -339,64 +386,72 @@ export const Documents: React.FC = () => {
 
         {/* PDF Preview Panel */}
         <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
-          {activeDoc ? (
-            <div>
-              <div className="pb-4 mb-5 border-b border-[#E6E2D8] dark:border-[#242933]">
-                <div className="text-xs font-semibold text-[#FF8A00] mb-1">
-                  PDF Document Preview · {activeDoc.category}
+          <AnimatePresence mode="wait">
+            {activeDoc ? (
+              <motion.div
+                key={activeDoc.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+              >
+                <div className="pb-4 mb-5 border-b border-[#E6E2D8] dark:border-[#242933]">
+                  <div className="text-xs font-semibold text-[#FF8A00] mb-1">
+                    PDF Document Preview · {activeDoc.category}
+                  </div>
+                  <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
+                    {activeDoc.title}
+                  </h2>
+                  <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+                    {activeDoc.fileName} · {activeDoc.pageCount} pages · {activeDoc.sizeLabel}
+                  </p>
                 </div>
-                <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                  {activeDoc.title}
-                </h2>
-                <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                  {activeDoc.fileName} · {activeDoc.pageCount} pages · {activeDoc.sizeLabel}
-                </p>
-              </div>
 
-              <div className="rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] p-5 mb-5">
-                <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
-                  Extracted Document Summary
+                <div className="rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] p-5 mb-5">
+                  <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                    Extracted Document Summary
+                  </div>
+                  <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-4">
+                    {activeDoc.summary}
+                  </p>
+
+                  <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                    Key Indexed Clauses
+                  </div>
+                  <ul className="space-y-2.5">
+                    {activeDoc.keyClauses.map((clause, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[#171717] dark:text-[#F8F6F0]"
+                      >
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#2E9B6B] mt-0.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="leading-relaxed">{clause}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-4">
-                  {activeDoc.summary}
-                </p>
 
-                <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
-                  Key Indexed Clauses
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] inline-flex items-center gap-1.5">
+                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Full PDF byte rendering activates with Flask storage</span>
+                  </span>
+                  <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
+                    <span>Ask CampusOrbit About This PDF</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </PrimaryButton>
                 </div>
-                <ul className="space-y-2.5">
-                  {activeDoc.keyClauses.map((clause, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[#171717] dark:text-[#F8F6F0]"
-                    >
-                      <CheckCircle2
-                        className="w-4 h-4 text-[#2E9B6B] mt-0.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="leading-relaxed">{clause}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] inline-flex items-center gap-1.5">
-                  <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Full PDF byte rendering activates with Flask storage</span>
-                </span>
-                <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
-                  <span>Ask CampusOrbit About This PDF</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </PrimaryButton>
-              </div>
-            </div>
-          ) : (
-            <EmptyState
-              title="Select a document"
-              description="Click any document from the list to inspect its extracted summary and key clauses."
-            />
-          )}
+              </motion.div>
+            ) : (
+              <EmptyState
+                title="Select a document"
+                description="Click any document from the list to inspect its extracted summary and key clauses."
+              />
+            )}
+          </AnimatePresence>
         </section>
       </div>
     </DashboardLayout>

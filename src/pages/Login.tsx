@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
 import { Modal } from '../components/Modal';
+import { MOTION_EASE, subtleShakeVariants } from '../components/MotionPrimitives';
 import { FormInput } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { AuthLayout } from '../layouts/AuthLayout';
@@ -17,6 +19,8 @@ export const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ usn?: string; password?: string }>({});
 
@@ -45,7 +49,10 @@ export const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    if (!validate()) return;
+    if (!validate()) {
+      setShakeKey((k) => k + 1);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -54,10 +61,14 @@ export const Login: React.FC = () => {
         password,
         rememberMe,
       });
+      setSucceeded(true);
       loginSuccess(response.user);
-      navigate('/dashboard');
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 260);
     } catch {
       setFormError('Unable to sign in right now. Please verify your USN and password.');
+      setShakeKey((k) => k + 1);
     } finally {
       setLoading(false);
     }
@@ -72,8 +83,11 @@ export const Login: React.FC = () => {
         password: 'demo-preview-session',
         rememberMe: true,
       });
+      setSucceeded(true);
       loginSuccess(response.user);
-      navigate('/dashboard');
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 240);
     } finally {
       setLoading(false);
     }
@@ -97,71 +111,102 @@ export const Login: React.FC = () => {
 
   return (
     <AuthLayout>
-      <div className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-7 sm:p-9">
+      <motion.div
+        key={shakeKey}
+        variants={subtleShakeVariants}
+        initial="idle"
+        animate={shakeKey > 0 ? 'shake' : 'idle'}
+        className="rounded-2xl border border-white/12 bg-[#15181D]/78 backdrop-blur-xl p-7 sm:p-9 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+      >
         <div className="mb-7">
           <p className="text-eyebrow text-[#FF8A00] mb-2">
             USN Academic Access
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#F8F6F0]">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
             Welcome <span className="italic text-[#FF8A00]">Back</span>
           </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-2 leading-relaxed">
+          <p className="text-sm text-[#9CA3AF] mt-2 leading-relaxed">
             Sign in with your University Seat Number (USN) to enter CampusOrbit.
           </p>
         </div>
 
-        {formError && (
-          <div
-            role="alert"
-            className="mb-5 rounded-lg border border-[#E94F4F]/40 bg-[#E94F4F]/10 px-4 py-3 text-xs font-medium text-[#E94F4F]"
-          >
-            {formError}
-          </div>
-        )}
+        <AnimatePresence>
+          {formError && (
+            <motion.div
+              role="alert"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: MOTION_EASE }}
+              className="mb-5 rounded-lg border border-[#E94F4F]/45 bg-[#E94F4F]/12 px-4 py-3 text-xs font-medium text-[#FCA5A5]"
+            >
+              {formError}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <FormInput
+            variant="darkGlass"
             label="USN (University Seat Number)"
             type="text"
             autoComplete="username"
             placeholder="e.g. 1NT24CS084"
             value={usn}
-            onChange={(e) => setUsn(e.target.value.toUpperCase())}
+            onChange={(e) => {
+              setUsn(e.target.value.toUpperCase());
+              if (fieldErrors.usn) setFieldErrors((prev) => ({ ...prev, usn: undefined }));
+            }}
             error={fieldErrors.usn}
             className="font-mono uppercase"
           />
 
           <FormInput
+            variant="darkGlass"
             label="Password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }}
             error={fieldErrors.password}
             rightSlot={
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-[#9CA3AF] hover:text-white transition-colors cursor-pointer"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="w-4 h-4" aria-hidden="true" />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={showPassword ? 'eye-off' : 'eye'}
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.12 }}
+                    className="inline-flex"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </button>
             }
           />
 
           <div className="flex items-center justify-between gap-3 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs text-[#3F3F46] dark:text-[#D4D4D8] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#D1D5DB] cursor-pointer">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-[#E6E2D8] accent-[#FF8A00]"
+                className="w-4 h-4 rounded border-white/20 bg-[#0B0D10] accent-[#FF8A00]"
               />
               <span>Remember me</span>
             </label>
@@ -169,21 +214,35 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => setForgotOpen(true)}
-              className="text-xs font-medium text-[#FF8A00] hover:text-[#FF6A2A] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:text-[#F4B740] hover:underline transition-colors cursor-pointer"
             >
               Forgot password?
             </button>
           </div>
 
-          <PrimaryButton type="submit" fullWidth size="lg" loading={loading} className="mt-2">
-            Sign In
+          <PrimaryButton
+            type="submit"
+            fullWidth
+            size="lg"
+            loading={loading}
+            disabled={succeeded}
+            className={`mt-2 ${succeeded ? '!bg-[#2E9B6B] shadow-[0_8px_24px_rgba(46,155,107,0.3)]' : ''}`}
+          >
+            {succeeded ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <span>Access Granted</span>
+              </>
+            ) : (
+              <span>Sign In</span>
+            )}
           </PrimaryButton>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-meta text-[#6B7280]">
-          <div className="h-px flex-1 bg-[#E6E2D8] dark:bg-[#242933]" />
+        <div className="my-5 flex items-center gap-3 text-meta text-[#9CA3AF]">
+          <div className="h-px flex-1 bg-white/10" />
           <span>or</span>
-          <div className="h-px flex-1 bg-[#E6E2D8] dark:bg-[#242933]" />
+          <div className="h-px flex-1 bg-white/10" />
         </div>
 
         <div className="space-y-2.5">
@@ -198,6 +257,7 @@ export const Login: React.FC = () => {
                   'Visual placeholder ready for Python Flask OAuth integration.',
               })
             }
+            className="!bg-white/[0.04] !border-white/12 !text-white hover:!bg-white/[0.08] hover:!border-white/25"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -223,30 +283,32 @@ export const Login: React.FC = () => {
           <button
             type="button"
             onClick={handleDemoAccess}
-            disabled={loading}
-            className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/55 bg-[#FF8A00]/8 hover:bg-[#FF8A00]/15 text-xs font-medium text-[#FF8A00] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            disabled={loading || succeeded}
+            className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/55 bg-[#FF8A00]/10 hover:bg-[#FF8A00]/18 hover:border-[#FF8A00] hover:-translate-y-0.5 active:translate-y-0 text-xs font-medium text-[#FF8A00] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer disabled:opacity-55"
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Enter Demo Workspace (Mock USN: 1NT24CS084)</span>
           </button>
         </div>
 
-        <p className="text-center text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-6">
+        <p className="text-center text-meta text-[#9CA3AF] mt-6">
           Don&apos;t have an account?{' '}
-          <Link to="/signup" className="font-semibold text-[#FF8A00] hover:underline">
+          <Link to="/signup" className="font-semibold text-[#FF8A00] hover:text-[#F4B740] hover:underline">
             Create an account
           </Link>
         </p>
-      </div>
+      </motion.div>
 
       <Modal
         open={forgotOpen}
         onClose={() => setForgotOpen(false)}
         title="Reset Your Password"
         description="Enter your registered college email to request a password reset link."
+        tone="darkGlass"
       >
         <form onSubmit={handleForgotSubmit} className="space-y-4">
           <FormInput
+            variant="darkGlass"
             label="College Email"
             type="email"
             placeholder="name@college.edu"
@@ -255,7 +317,11 @@ export const Login: React.FC = () => {
             error={resetError}
           />
           <div className="flex justify-end gap-3">
-            <SecondaryButton type="button" onClick={() => setForgotOpen(false)}>
+            <SecondaryButton
+              type="button"
+              onClick={() => setForgotOpen(false)}
+              className="!bg-white/[0.04] !border-white/15 !text-white hover:!bg-white/[0.08]"
+            >
               Cancel
             </SecondaryButton>
             <PrimaryButton type="submit">Send Reset Link</PrimaryButton>

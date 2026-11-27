@@ -14,7 +14,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { MOTION_EASE, prefersReducedMotion } from '../components/MotionPrimitives';
+import { OrbitLoader } from '../components/OrbitLoader';
 import { PageHeader } from '../components/PageHeader';
 import { SourceCitation } from '../components/SourceCitation';
 import { useApp } from '../context/AppContext';
@@ -212,7 +214,10 @@ export const Chat: React.FC = () => {
   const activeThread = threads.find((t) => t.id === activeThreadId) || threads[0];
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'end',
+    });
   }, [activeThread.messages.length, isGenerating]);
 
   const handleNewConversation = () => {
@@ -368,7 +373,7 @@ export const Chat: React.FC = () => {
           <button
             type="button"
             onClick={handleNewConversation}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FF8A00] text-white text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FF8A00] hover:bg-[#FF6A2A] text-white text-xs font-medium transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>New</span>
@@ -384,7 +389,7 @@ export const Chat: React.FC = () => {
           <button
             type="button"
             onClick={handleNewConversation}
-            className="hidden lg:flex w-full min-h-[42px] px-4 py-2 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] text-white text-sm font-medium items-center justify-center gap-2 transition-colors cursor-pointer mb-4"
+            className="hidden lg:flex w-full min-h-[42px] px-4 py-2 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 active:translate-y-0 text-white text-sm font-medium items-center justify-center gap-2 transition-all duration-150 cursor-pointer mb-4"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>New Conversation</span>
@@ -404,14 +409,22 @@ export const Chat: React.FC = () => {
                     setActiveThreadId(thr.id);
                     setMobileThreadsOpen(false);
                   }}
-                  className={`w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                  className={`relative w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#15181D] border-[#FF8A00]/60 text-white'
+                      ? 'border-[#FF8A00]/60 text-white'
                       : 'bg-transparent border-transparent text-white/75 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  <div className="text-xs font-medium truncate">{thr.title}</div>
-                  <div className="text-[11px] text-white/50 mt-1">{thr.updatedAt}</div>
+                  {active && (
+                    <motion.span
+                      layoutId="chat-thread-active"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-[#15181D]"
+                    />
+                  )}
+                  <div className="relative z-10 text-xs font-medium truncate">{thr.title}</div>
+                  <div className="relative z-10 text-[11px] text-white/50 mt-1">{thr.updatedAt}</div>
                 </button>
               );
             })}
@@ -449,8 +462,13 @@ export const Chat: React.FC = () => {
           {/* Messages Viewport */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-[#F8F6F0]/55 dark:bg-[#0B0D10]/55">
             {activeThread.messages.length === 0 ? (
-              <div className="py-10 max-w-xl mx-auto text-center">
-                <div className="w-12 h-12 rounded-xl bg-[#0B0D10] text-[#FF8A00] flex items-center justify-center mx-auto mb-4">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: MOTION_EASE }}
+                className="py-10 max-w-xl mx-auto text-center"
+              >
+                <div className="w-12 h-12 rounded-xl bg-[#0B0D10] text-[#FF8A00] flex items-center justify-center mx-auto mb-4 shadow-[0_8px_22px_rgba(255,138,0,0.16)]">
                   <Cpu className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-white mb-2">
@@ -466,13 +484,13 @@ export const Chat: React.FC = () => {
                       key={prompt}
                       type="button"
                       onClick={() => sendPrompt(prompt)}
-                      className="px-3.5 py-2 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] hover:border-[#FF8A00] text-xs font-medium text-[#171717] dark:text-white transition-colors cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] hover:border-[#FF8A00] hover:-translate-y-0.5 text-xs font-medium text-[#171717] dark:text-white transition-all duration-150 cursor-pointer"
                     >
                       {prompt}
                     </button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ) : (
               activeThread.messages.map((msg, idx) => {
                 const isUser = msg.role === 'user';
@@ -481,9 +499,9 @@ export const Chat: React.FC = () => {
                 return (
                   <motion.div
                     key={msg.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.24, ease: MOTION_EASE }}
                     className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                   >
                     <div
@@ -535,20 +553,28 @@ export const Chat: React.FC = () => {
                                 )}
                               </button>
 
-                              {traceOpen && (
-                                <ol className="mt-3 space-y-2 border-l border-[#E6E2D8] dark:border-[#242933] pl-3.5">
-                                  {msg.agentTrace.map((step, sIdx) => (
-                                    <li key={sIdx} className="text-xs">
-                                      <span className="font-semibold text-[#171717] dark:text-white">
-                                        {step.step}:
-                                      </span>{' '}
-                                      <span className="text-[#6B7280] dark:text-[#9CA3AF]">
-                                        {step.detail}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ol>
-                              )}
+                              <AnimatePresence initial={false}>
+                                {traceOpen && (
+                                  <motion.ol
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={{ duration: 0.2, ease: MOTION_EASE }}
+                                    className="overflow-hidden mt-3 space-y-2 border-l border-[#E6E2D8] dark:border-[#242933] pl-3.5"
+                                  >
+                                    {msg.agentTrace.map((step, sIdx) => (
+                                      <li key={sIdx} className="text-xs">
+                                        <span className="font-semibold text-[#171717] dark:text-white">
+                                          {step.step}:
+                                        </span>{' '}
+                                        <span className="text-[#6B7280] dark:text-[#9CA3AF]">
+                                          {step.detail}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </motion.ol>
+                                )}
+                              </AnimatePresence>
                             </div>
                           )}
 
@@ -556,7 +582,7 @@ export const Chat: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleCopy(msg.id, msg.content)}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white transition-colors cursor-pointer"
                             >
                               {copiedId === msg.id ? (
                                 <Check className="w-3.5 h-3.5 text-[#2E9B6B]" aria-hidden="true" />
@@ -570,7 +596,7 @@ export const Chat: React.FC = () => {
                               type="button"
                               onClick={() => handleRegenerate(idx)}
                               disabled={isGenerating}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#FF8A00] disabled:opacity-40 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#FF8A00] disabled:opacity-40 transition-colors cursor-pointer"
                             >
                               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Regenerate</span>
@@ -584,30 +610,36 @@ export const Chat: React.FC = () => {
               })
             )}
 
-            {/* Animated AI Typing Indicator */}
-            {isGenerating && (
-              <div className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-4 max-w-xs flex items-center gap-3">
-                <div className="flex items-center gap-1" aria-label="CampusOrbit is typing">
-                  <span className="w-2 h-2 rounded-full bg-[#FF8A00] animate-bounce [animation-delay:0ms]" />
-                  <span className="w-2 h-2 rounded-full bg-[#FF8A00] animate-bounce [animation-delay:150ms]" />
-                  <span className="w-2 h-2 rounded-full bg-[#FF8A00] animate-bounce [animation-delay:300ms]" />
-                </div>
-                <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">
-                  CampusOrbit is thinking...
-                </span>
-              </div>
-            )}
+            {/* Branded Orbital AI Thinking Indicator */}
+            <AnimatePresence>
+              {isGenerating && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.18, ease: MOTION_EASE }}
+                  className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] px-4 py-3 max-w-xs"
+                >
+                  <OrbitLoader size="sm" label="CampusOrbit is thinking..." />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Clear Error State */}
-            {chatError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-[#E94F4F]/45 bg-[#E94F4F]/10 p-4 flex items-center gap-3 text-xs text-[#E94F4F]"
-              >
-                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{chatError}</span>
-              </div>
-            )}
+            <AnimatePresence>
+              {chatError && (
+                <motion.div
+                  role="alert"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="rounded-xl border border-[#E94F4F]/45 bg-[#E94F4F]/10 p-4 flex items-center gap-3 text-xs text-[#E94F4F]"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{chatError}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div ref={messagesEndRef} />
           </div>
@@ -621,7 +653,7 @@ export const Chat: React.FC = () => {
                   type="button"
                   onClick={() => sendPrompt(prompt)}
                   disabled={isGenerating}
-                  className="px-3 py-1.5 rounded-md border border-[#E6E2D8] dark:border-[#242933] text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:border-[#FF8A00] hover:text-[#171717] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3 py-1.5 rounded-md border border-[#E6E2D8] dark:border-[#242933] text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:border-[#FF8A00] hover:text-[#171717] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -637,21 +669,28 @@ export const Chat: React.FC = () => {
             }}
             className="p-4 border-t border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]"
           >
-            {attachedFile && (
-              <div className="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-xs">
-                <span className="font-medium text-[#171717] dark:text-white truncate max-w-[220px]">
-                  {attachedFile}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setAttachedFile(undefined)}
-                  aria-label="Remove attached file"
-                  className="text-[#6B7280] hover:text-[#E94F4F] cursor-pointer"
+            <AnimatePresence>
+              {attachedFile && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  className="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-xs"
                 >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            )}
+                  <span className="font-medium text-[#171717] dark:text-white truncate max-w-[220px]">
+                    {attachedFile}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachedFile(undefined)}
+                    aria-label="Remove attached file"
+                    className="text-[#6B7280] hover:text-[#E94F4F] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="flex items-center gap-2.5">
               <input
@@ -669,7 +708,7 @@ export const Chat: React.FC = () => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Attach campus document"
-                className="w-10 h-10 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] flex items-center justify-center text-[#6B7280] hover:text-[#FF8A00] shrink-0 cursor-pointer"
+                className="w-10 h-10 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] flex items-center justify-center text-[#6B7280] hover:text-[#FF8A00] hover:border-[#FF8A00]/65 transition-colors shrink-0 cursor-pointer"
               >
                 <Paperclip className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -680,14 +719,14 @@ export const Chat: React.FC = () => {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about your attendance, exams, deadlines, or circulars..."
                 aria-label="Chat message input"
-                className="flex-1 min-w-0 min-h-[42px] px-4 py-2 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-sm text-[#171717] dark:text-white placeholder:text-[#6B7280] focus:border-[#FF8A00] focus:outline-none"
+                className="flex-1 min-w-0 min-h-[42px] px-4 py-2 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-sm text-[#171717] dark:text-white placeholder:text-[#6B7280] focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.12)] focus:outline-none transition-all duration-150"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || isGenerating}
                 aria-label="Send message"
-                className="min-h-[42px] px-4 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] disabled:opacity-50 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[42px] px-4 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0 text-white text-sm font-medium inline-flex items-center gap-2 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Send</span>

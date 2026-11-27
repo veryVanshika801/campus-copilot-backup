@@ -10,6 +10,7 @@ import {
   PieChart,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bar,
@@ -23,6 +24,12 @@ import {
   YAxis,
 } from 'recharts';
 import { PrimaryButton } from '../components/Button';
+import {
+  FadeSlideUp,
+  MOTION_EASE,
+  StaggerContainer,
+  StaggerItem,
+} from '../components/MotionPrimitives';
 import { PageHeader } from '../components/PageHeader';
 import { SafeImage } from '../components/SafeImage';
 import { StatCard } from '../components/StatCard';
@@ -105,87 +112,111 @@ export const Dashboard: React.FC = () => {
       />
 
       {/* COMPACT AI DAILY BRIEFING */}
-      <section
-        aria-labelledby="daily-briefing-heading"
-        className="rounded-2xl bg-[#0B0D10] text-white border border-[#242933] p-6 sm:p-8 mb-8"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740]">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
-              <span>Daily Briefing · USN {user.usn}</span>
+      <FadeSlideUp>
+        <section
+          aria-labelledby="daily-briefing-heading"
+          className="relative overflow-hidden rounded-2xl bg-[#0B0D10] text-white border border-[#242933] p-6 sm:p-8 mb-8"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full opacity-40"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,138,0,0.22) 0%, rgba(11,13,16,0) 70%)',
+            }}
+          />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-3xl">
+              <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740]">
+                <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
+                <span>Daily Briefing · USN {user.usn}</span>
+              </div>
+              <h2
+                id="daily-briefing-heading"
+                className="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-balance leading-[1.2]"
+              >
+                {overdueAssignments.length > 0
+                  ? `${overdueAssignments.length} overdue lab, ${belowThresholdSubjects.length} attendance warning, and ${todayClasses.length} classes scheduled today.`
+                  : `All systems nominal: ${pendingAssignments.length} active assignments and ${todayClasses.length} classes scheduled today.`}
+              </h2>
+              <p className="text-sm text-white/75 leading-relaxed">
+                Next examination:{' '}
+                <strong className="font-semibold text-white">{examinations[0]?.courseCode}</strong>{' '}
+                in {examinations[0]?.daysRemaining} days ({examinations[0]?.date}) · {unreadCount}{' '}
+                unread campus alerts.
+              </p>
             </div>
-            <h2
-              id="daily-briefing-heading"
-              className="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-balance leading-[1.2]"
-            >
-              {overdueAssignments.length > 0
-                ? `${overdueAssignments.length} overdue lab, ${belowThresholdSubjects.length} attendance warning, and ${todayClasses.length} classes scheduled today.`
-                : `All systems nominal: ${pendingAssignments.length} active assignments and ${todayClasses.length} classes scheduled today.`}
-            </h2>
-            <p className="text-sm text-white/75 leading-relaxed">
-              Next examination: <strong className="font-semibold text-white">{examinations[0]?.courseCode}</strong>{' '}
-              in {examinations[0]?.daysRemaining} days ({examinations[0]?.date}) ·{' '}
-              {unreadCount} unread campus alerts.
-            </p>
-          </div>
 
-          <div className="shrink-0">
-            <PrimaryButton size="lg" onClick={() => navigate('/chat')}>
-              <span>Ask CampusOrbit</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </PrimaryButton>
+            <div className="shrink-0">
+              <PrimaryButton size="lg" onClick={() => navigate('/chat')}>
+                <span>Ask CampusOrbit</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </PrimaryButton>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </FadeSlideUp>
 
       {/* 4 MEANINGFUL KPI CARDS */}
-      <section
-        aria-label="Academic key metrics"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7"
-      >
-        <StatCard
-          title="Pending Assignments"
-          value={pendingAssignments.length}
-          subtitle={
-            overdueAssignments.length > 0
-              ? `${overdueAssignments.length} overdue · ${pendingAssignments.length - overdueAssignments.length} upcoming`
-              : 'All due dates ahead'
-          }
-          icon={BookCheck}
-          tone={overdueAssignments.length > 0 ? 'red' : 'orange'}
-          onClick={() => navigate('/planner')}
-        />
-        <StatCard
-          title="Upcoming Exams"
-          value={examinations.length}
-          subtitle={`Starts ${examinations[0]?.date} (${examinations[0]?.courseCode})`}
-          icon={GraduationCap}
-          tone="amber"
-          onClick={() => navigate('/planner')}
-        />
-        <StatCard
-          title="Overall Attendance"
-          value={`${overall.percentage}%`}
-          subtitle={`${overall.totalAttended}/${overall.totalClasses} classes · ${overall.statusLabel}`}
-          icon={PieChart}
-          tone={
-            overall.status === 'healthy'
-              ? 'green'
-              : overall.status === 'approaching'
-              ? 'amber'
-              : 'red'
-          }
-          onClick={() => navigate('/attendance')}
-        />
-        <StatCard
-          title="Campus Events"
-          value={events.length}
-          subtitle={`${events.filter((e) => e.registered).length} registered · OrbitHack Dec 04`}
-          icon={CalendarDays}
-          tone="orange"
-          onClick={() => navigate('/events')}
-        />
+      <section aria-label="Academic key metrics" className="mb-7">
+        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <StaggerItem>
+            <StatCard
+              title="Pending Assignments"
+              value={pendingAssignments.length}
+              animatedNumber={pendingAssignments.length}
+              subtitle={
+                overdueAssignments.length > 0
+                  ? `${overdueAssignments.length} overdue · ${pendingAssignments.length - overdueAssignments.length} upcoming`
+                  : 'All due dates ahead'
+              }
+              icon={BookCheck}
+              tone={overdueAssignments.length > 0 ? 'red' : 'orange'}
+              onClick={() => navigate('/planner')}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              title="Upcoming Exams"
+              value={examinations.length}
+              animatedNumber={examinations.length}
+              subtitle={`Starts ${examinations[0]?.date} (${examinations[0]?.courseCode})`}
+              icon={GraduationCap}
+              tone="amber"
+              onClick={() => navigate('/planner')}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              title="Overall Attendance"
+              value={`${overall.percentage}%`}
+              animatedNumber={overall.percentage}
+              animatedDecimals={1}
+              animatedSuffix="%"
+              subtitle={`${overall.totalAttended}/${overall.totalClasses} classes · ${overall.statusLabel}`}
+              icon={PieChart}
+              tone={
+                overall.status === 'healthy'
+                  ? 'green'
+                  : overall.status === 'approaching'
+                  ? 'amber'
+                  : 'red'
+              }
+              onClick={() => navigate('/attendance')}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              title="Campus Events"
+              value={events.length}
+              animatedNumber={events.length}
+              subtitle={`${events.filter((e) => e.registered).length} registered · OrbitHack Dec 04`}
+              icon={CalendarDays}
+              tone="orange"
+              onClick={() => navigate('/events')}
+            />
+          </StaggerItem>
+        </StaggerContainer>
       </section>
 
       {/* ATTENDANCE SUMMARY + UPCOMING CLASSES */}
@@ -209,50 +240,65 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
 
-          {hydrating ? (
-            <SkeletonLoader rows={5} />
-          ) : (
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E6E2D8" vertical={false} />
-                  <XAxis
-                    dataKey="code"
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                    axisLine={{ stroke: '#E6E2D8' }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                    unit="%"
-                  />
-                  <Tooltip
-                    formatter={(value) => [`${value ?? 0}%`, 'Attendance']}
-                    contentStyle={{
-                      backgroundColor: '#0B0D10',
-                      borderColor: '#242933',
-                      borderRadius: '8px',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <ReferenceLine
-                    y={settings.attendanceThreshold}
-                    stroke="#171717"
-                    strokeDasharray="4 4"
-                  />
-                  <Bar dataKey="percentage" radius={[6, 6, 0, 0]} maxBarSize={42}>
-                    {chartData.map((entry) => (
-                      <Cell key={entry.code} fill={barColorForStatus(entry.status)} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {hydrating ? (
+              <motion.div
+                key="chart-skeleton"
+                initial={{ opacity: 0.6 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+              >
+                <SkeletonLoader rows={5} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="chart-content"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: MOTION_EASE }}
+                className="h-64 w-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6E2D8" vertical={false} />
+                    <XAxis
+                      dataKey="code"
+                      tick={{ fill: '#6B7280', fontSize: 12 }}
+                      axisLine={{ stroke: '#E6E2D8' }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      tick={{ fill: '#6B7280', fontSize: 12 }}
+                      axisLine={false}
+                      tickLine={false}
+                      unit="%"
+                    />
+                    <Tooltip
+                      formatter={(value) => [`${value ?? 0}%`, 'Attendance']}
+                      contentStyle={{
+                        backgroundColor: '#0B0D10',
+                        borderColor: '#242933',
+                        borderRadius: '8px',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <ReferenceLine
+                      y={settings.attendanceThreshold}
+                      stroke="#171717"
+                      strokeDasharray="4 4"
+                    />
+                    <Bar dataKey="percentage" radius={[6, 6, 0, 0]} maxBarSize={42}>
+                      {chartData.map((entry) => (
+                        <Cell key={entry.code} fill={barColorForStatus(entry.status)} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         <section className="lg:col-span-5 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
@@ -274,47 +320,62 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
 
-          {hydrating ? (
-            <SkeletonLoader rows={4} />
-          ) : (
-            <div className="space-y-3">
-              {todayClasses.map((slot, index) => {
-                const isCurrent = index === 1;
-                return (
-                  <div
-                    key={slot.id}
-                    className={`flex items-center justify-between gap-4 p-3.5 rounded-lg border ${
-                      isCurrent
-                        ? 'border-[#FF8A00] bg-[#FFF8F0] dark:bg-[#1E1812]'
-                        : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
-                        <span className="font-mono-tabular font-semibold text-[#171717] dark:text-[#F8F6F0]">
-                          {slot.startTime}–{slot.endTime}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{slot.room}</span>
-                        {isCurrent && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#FF8A00]">Active</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
-                        {slot.courseCode} · {slot.courseName}
-                      </div>
-                      <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                        {slot.faculty} · {slot.type}
+          <AnimatePresence mode="wait">
+            {hydrating ? (
+              <motion.div
+                key="classes-skeleton"
+                initial={{ opacity: 0.6 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+              >
+                <SkeletonLoader rows={4} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="classes-content"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: MOTION_EASE }}
+                className="space-y-3"
+              >
+                {todayClasses.map((slot, index) => {
+                  const isCurrent = index === 1;
+                  return (
+                    <div
+                      key={slot.id}
+                      className={`flex items-center justify-between gap-4 p-3.5 rounded-lg border transition-all duration-150 hover:-translate-y-0.5 ${
+                        isCurrent
+                          ? 'border-[#FF8A00] bg-[#FFF8F0] dark:bg-[#1E1812] shadow-[0_4px_16px_rgba(255,138,0,0.08)]'
+                          : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
+                          <span className="font-mono-tabular font-semibold text-[#171717] dark:text-[#F8F6F0]">
+                            {slot.startTime}–{slot.endTime}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{slot.room}</span>
+                          {isCurrent && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-semibold text-[#FF8A00]">Active</span>
+                            </>
+                          )}
+                        </div>
+                        <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
+                          {slot.courseCode} · {slot.courseName}
+                        </div>
+                        <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+                          {slot.faculty} · {slot.type}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </div>
 
@@ -345,19 +406,26 @@ export const Dashboard: React.FC = () => {
                     type="button"
                     onClick={() => toggleAssignmentStatus(asg.id)}
                     aria-label={`Toggle completion for ${asg.title}`}
-                    className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                    className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-all duration-150 active:scale-90 cursor-pointer ${
                       asg.status === 'completed'
                         ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
                         : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
                     }`}
                   >
                     {asg.status === 'completed' && (
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <motion.span
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.16 }}
+                        className="inline-flex"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </motion.span>
                     )}
                   </button>
                   <div className="min-w-0">
                     <p
-                      className={`text-sm font-semibold truncate ${
+                      className={`text-sm font-semibold truncate transition-colors ${
                         asg.status === 'completed'
                           ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
                           : 'text-[#171717] dark:text-[#F8F6F0]'
@@ -401,10 +469,14 @@ export const Dashboard: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {examinations.slice(0, 3).map((exm) => (
+              {examinations.slice(0, 3).map((exm, idx) => (
                 <div
                   key={exm.id}
-                  className="flex items-center justify-between gap-4 p-3.5 rounded-lg bg-[#F8F6F0] dark:bg-[#111318] border border-[#E6E2D8] dark:border-[#242933]"
+                  className={`flex items-center justify-between gap-4 p-3.5 rounded-lg border transition-colors ${
+                    idx === 0
+                      ? 'bg-[#FFFBF5] dark:bg-[#1A1612] border-[#FF8A00]/45'
+                      : 'bg-[#F8F6F0] dark:bg-[#111318] border-[#E6E2D8] dark:border-[#242933]'
+                  }`}
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
@@ -440,9 +512,11 @@ export const Dashboard: React.FC = () => {
               {completedStudyTasks} of {studyTasks.length} scheduled study blocks completed
             </p>
             <div className="w-full h-2.5 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
-              <div
-                className="h-full bg-[#2E9B6B] transition-all duration-500 ease-out"
-                style={{ width: `${studyCompletionPct}%` }}
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${studyCompletionPct}%` }}
+                transition={{ duration: 0.6, ease: MOTION_EASE }}
+                className="h-full bg-[#2E9B6B]"
               />
             </div>
           </section>
@@ -470,7 +544,7 @@ export const Dashboard: React.FC = () => {
                 key={ntf.id}
                 type="button"
                 onClick={() => navigate(ntf.actionRoute || '/notifications')}
-                className="w-full text-left p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
+                className="w-full text-left p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00]/65 hover:-translate-y-0.5 transition-all duration-150 cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#171717] dark:text-[#F8F6F0]">
@@ -511,7 +585,7 @@ export const Dashboard: React.FC = () => {
             {events.slice(0, 3).map((evt) => (
               <div
                 key={evt.id}
-                className="flex items-center gap-4 p-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933]"
+                className="flex items-center gap-4 p-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00]/45 transition-colors"
               >
                 <SafeImage
                   src={evt.imageUrl}

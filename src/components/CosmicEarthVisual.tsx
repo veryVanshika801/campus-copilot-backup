@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { prefersReducedMotion } from './MotionPrimitives';
 
 const STARS = [
   { top: '8%', left: '12%', size: 2, delay: '0s', duration: '3.8s' },
@@ -18,21 +19,63 @@ const STARS = [
   { top: '91%', left: '53%', size: 1.5, delay: '2.1s', duration: '3.8s' },
 ];
 
+const PARTICLES = [
+  { top: '22%', left: '54%', size: 3, delay: '0s', duration: '12s' },
+  { top: '38%', left: '78%', size: 2.5, delay: '2.5s', duration: '14s' },
+  { top: '64%', left: '62%', size: 3, delay: '1.2s', duration: '11s' },
+  { top: '72%', left: '84%', size: 2, delay: '4.1s', duration: '13s' },
+  { top: '48%', left: '38%', size: 2.5, delay: '3.2s', duration: '15s' },
+  { top: '82%', left: '48%', size: 2, delay: '1.8s', duration: '12s' },
+];
+
 /**
  * Lightweight, GPU-composited cosmic Earth + orbital ring visualization.
- * Uses dual scrolling surface layers clipped to a shaded sphere so the Earth
- * visibly rotates continuously on its axis without heavy WebGL overhead.
+ * Includes twinkling stars, drifting space particles, subtle nebula movement,
+ * multi-speed satellites, atmospheric glow pulse, and restrained desktop-only parallax.
  */
 export const CosmicEarthVisual: React.FC = () => {
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || prefersReducedMotion()) return;
+    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) return;
+
+    let rafId = 0;
+    const handleMove = (e: MouseEvent) => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 14;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 10;
+        setParallax({ x: nx, y: ny });
+      });
+    };
+
+    window.addEventListener('mousemove', handleMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', handleMove);
+    };
+  }, []);
+
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
+      {/* Subtle drifting nebula aura */}
+      <div
+        className="absolute right-[-16%] sm:right-[-4%] top-[8%] w-[520px] h-[520px] sm:w-[760px] sm:h-[760px] rounded-full animate-nebula-drift"
+        style={{
+          background:
+            'radial-gradient(circle at 46% 44%, rgba(255, 138, 0, 0.14) 0%, rgba(244, 183, 64, 0.06) 36%, rgba(11, 13, 16, 0) 70%)',
+        }}
+      />
+
       {/* Subtle twinkling starfield */}
       {STARS.map((star, idx) => (
         <span
-          key={idx}
+          key={`star-${idx}`}
           className="absolute rounded-full bg-white/80 animate-star-twinkle"
           style={{
             top: star.top,
@@ -45,17 +88,38 @@ export const CosmicEarthVisual: React.FC = () => {
         />
       ))}
 
-      {/* Subtle cosmic glow behind Earth */}
+      {/* Subtle drifting cosmic dust particles */}
+      {PARTICLES.map((p, idx) => (
+        <span
+          key={`particle-${idx}`}
+          className="absolute rounded-full bg-[#F4B740]/60 animate-particle-drift"
+          style={{
+            top: p.top,
+            left: p.left,
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            animationDelay: p.delay,
+            animationDuration: p.duration,
+          }}
+        />
+      ))}
+
+      {/* Atmospheric glow behind Earth */}
       <div
-        className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] lg:w-[660px] lg:h-[660px] rounded-full opacity-55"
+        className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] lg:w-[660px] lg:h-[660px] rounded-full animate-ambient-glow"
         style={{
           background:
-            'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.28) 0%, rgba(255, 106, 42, 0.12) 40%, rgba(15, 17, 21, 0) 72%)',
+            'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.3) 0%, rgba(255, 106, 42, 0.14) 40%, rgba(15, 17, 21, 0) 72%)',
         }}
       />
 
-      {/* Orbital Assembly Container */}
-      <div className="absolute right-[-18%] sm:right-[4%] lg:right-[8%] top-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] lg:w-[560px] lg:h-[560px] flex items-center justify-center">
+      {/* Orbital Assembly Container with restrained desktop mouse parallax */}
+      <div
+        className="absolute right-[-18%] sm:right-[4%] lg:right-[8%] top-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] lg:w-[560px] lg:h-[560px] flex items-center justify-center transition-transform duration-300 ease-out"
+        style={{
+          transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
+        }}
+      >
         {/* Outer Orbital Ring (Slow) with Satellite 1 */}
         <div className="absolute inset-0 rounded-full border border-white/10 animate-orbit-slow">
           <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1">
@@ -92,7 +156,7 @@ export const CosmicEarthVisual: React.FC = () => {
 
         {/* Rotating Earth / Celestial Sphere */}
         <div
-          className="relative w-[220px] h-[220px] sm:w-[300px] sm:h-[300px] lg:w-[360px] lg:h-[360px] rounded-full overflow-hidden border border-[#FF8A00]/30 shadow-[0_0_60px_rgba(255,138,0,0.22)]"
+          className="relative w-[220px] h-[220px] sm:w-[300px] sm:h-[300px] lg:w-[360px] lg:h-[360px] rounded-full overflow-hidden border border-[#FF8A00]/30 shadow-[0_0_64px_rgba(255,138,0,0.24)]"
           style={{
             background:
               'radial-gradient(circle at 28% 30%, #262A34 0%, #151820 55%, #090B0E 100%)',
@@ -107,7 +171,6 @@ export const CosmicEarthVisual: React.FC = () => {
                 className="w-1/2 h-full shrink-0"
                 preserveAspectRatio="none"
               >
-                {/* Latitude & longitude coordinate grid */}
                 <g stroke="rgba(255, 138, 0, 0.14)" strokeWidth="0.8" fill="none">
                   <line x1="0" y1="80" x2="400" y2="80" />
                   <line x1="0" y1="140" x2="400" y2="140" />
@@ -120,7 +183,6 @@ export const CosmicEarthVisual: React.FC = () => {
                   <line x1="320" y1="0" x2="320" y2="400" />
                 </g>
 
-                {/* Stylized continental landmasses */}
                 <g fill="rgba(255, 138, 0, 0.24)" stroke="rgba(255, 180, 80, 0.35)" strokeWidth="1">
                   <path d="M35,115 C58,92 108,88 128,118 C144,142 126,174 148,196 C162,210 142,248 118,242 C96,236 94,205 72,192 C48,178 18,140 35,115 Z" />
                   <path d="M192,98 C236,84 295,94 316,126 C332,150 318,186 286,196 C262,204 268,236 244,258 C222,278 194,264 196,232 C198,200 176,176 178,144 C180,118 176,104 192,98 Z" />
@@ -128,7 +190,6 @@ export const CosmicEarthVisual: React.FC = () => {
                   <path d="M74,268 C94,262 118,278 116,304 C114,328 84,334 68,314 C56,298 58,274 74,268 Z" />
                 </g>
 
-                {/* Warm city / campus beacon clusters */}
                 <g fill="#FF8A00">
                   <circle cx="88" cy="142" r="2.2" />
                   <circle cx="118" cy="176" r="1.8" />
@@ -165,9 +226,9 @@ export const CosmicEarthVisual: React.FC = () => {
             className="absolute inset-0 rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 26% 32%, rgba(255, 180, 90, 0.14) 0%, rgba(15, 17, 21, 0.15) 42%, rgba(6, 7, 10, 0.88) 76%, rgba(4, 5, 7, 0.97) 100%)',
+                'radial-gradient(circle at 26% 32%, rgba(255, 180, 90, 0.16) 0%, rgba(15, 17, 21, 0.15) 42%, rgba(6, 7, 10, 0.88) 76%, rgba(4, 5, 7, 0.97) 100%)',
               boxShadow:
-                'inset 10px 6px 26px rgba(255, 138, 0, 0.35), inset -28px -18px 48px rgba(0, 0, 0, 0.92)',
+                'inset 10px 6px 26px rgba(255, 138, 0, 0.38), inset -28px -18px 48px rgba(0, 0, 0, 0.92)',
             }}
           />
         </div>

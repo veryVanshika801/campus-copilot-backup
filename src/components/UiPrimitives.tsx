@@ -4,22 +4,18 @@ import {
   CheckCircle2,
   Clock,
   Inbox,
-  Loader2,
   Search,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { MOTION_EASE } from './MotionPrimitives';
+import { OrbitLoader } from './OrbitLoader';
 
 export const LoadingSpinner: React.FC<{ label?: string; size?: 'sm' | 'md' | 'lg' }> = ({
   label,
   size = 'md',
 }) => {
-  const iconSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-8 h-8' : 'w-5 h-5';
-  return (
-    <div className="inline-flex items-center gap-2.5 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-      <Loader2 className={`${iconSize} animate-spin text-[#FF8A00]`} aria-hidden="true" />
-      {label && <span>{label}</span>}
-    </div>
-  );
+  return <OrbitLoader size={size} label={label} />;
 };
 
 export const SkeletonLoader: React.FC<{ rows?: number; className?: string }> = ({
@@ -44,7 +40,12 @@ export const EmptyState: React.FC<{
   action?: React.ReactNode;
 }> = ({ title, description, action }) => {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[#E6E2D8] dark:border-[#242933] rounded-xl bg-white dark:bg-[#15181D]">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: MOTION_EASE }}
+      className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[#E6E2D8] dark:border-[#242933] rounded-xl bg-white dark:bg-[#15181D]"
+    >
       <div className="w-11 h-11 rounded-lg bg-[#F8F6F0] dark:bg-[#1C2029] flex items-center justify-center mb-3 text-[#6B7280] dark:text-[#9CA3AF]">
         <Inbox className="w-5 h-5" aria-hidden="true" />
       </div>
@@ -55,7 +56,7 @@ export const EmptyState: React.FC<{
         {description}
       </p>
       {action}
-    </div>
+    </motion.div>
   );
 };
 
@@ -78,14 +79,14 @@ export const SearchBar: React.FC<{
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] focus:border-[#FF8A00] focus:outline-none transition-colors"
+        className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.12)] focus:outline-none transition-all duration-150"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 p-1 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
+          className="absolute right-2.5 p-1 text-[#6B7280] hover:text-[#171717] dark:hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
@@ -99,6 +100,7 @@ interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   hint?: string;
   rightSlot?: React.ReactNode;
+  variant?: 'default' | 'darkGlass';
 }
 
 export const FormInput: React.FC<FormInputProps> = ({
@@ -107,25 +109,38 @@ export const FormInput: React.FC<FormInputProps> = ({
   hint,
   rightSlot,
   id,
+  variant = 'default',
   className = '',
   ...rest
 }) => {
   const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+  const isDarkGlass = variant === 'darkGlass';
+
   return (
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
+        className={`block text-[13px] font-medium tracking-[0.01em] ${
+          isDarkGlass ? 'text-[#E5E7EB]' : 'text-[#171717] dark:text-[#F8F6F0]'
+        }`}
       >
         {label}
       </label>
       <div className="relative">
         <input
           id={inputId}
-          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg border bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] transition-colors focus:outline-none ${
-            error
-              ? 'border-[#E94F4F] focus:border-[#E94F4F]'
-              : 'border-[#E6E2D8] dark:border-[#2A2F3A] focus:border-[#FF8A00]'
+          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg border transition-all duration-150 focus:outline-none ${
+            isDarkGlass
+              ? `bg-[#0B0D10]/70 text-white placeholder:text-[#8E96A4] ${
+                  error
+                    ? 'border-[#E94F4F] focus:border-[#E94F4F] focus:shadow-[0_0_0_3px_rgba(233,79,79,0.16)]'
+                    : 'border-white/12 hover:border-white/22 focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.16)]'
+                }`
+              : `bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] ${
+                  error
+                    ? 'border-[#E94F4F] focus:border-[#E94F4F] focus:shadow-[0_0_0_3px_rgba(233,79,79,0.14)]'
+                    : 'border-[#E6E2D8] dark:border-[#2A2F3A] focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.12)]'
+                }`
           } ${rightSlot ? 'pr-10' : ''} ${className}`}
           {...rest}
         />
@@ -133,8 +148,30 @@ export const FormInput: React.FC<FormInputProps> = ({
           <div className="absolute inset-y-0 right-2.5 flex items-center">{rightSlot}</div>
         )}
       </div>
-      {error && <p className="text-xs text-[#E94F4F] font-medium">{error}</p>}
-      {!error && hint && <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">{hint}</p>}
+      <AnimatePresence mode="wait">
+        {error ? (
+          <motion.p
+            key="error"
+            initial={{ opacity: 0, y: -3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.16 }}
+            className="text-xs text-[#F87171] font-medium"
+          >
+            {error}
+          </motion.p>
+        ) : (
+          hint && (
+            <p
+              className={`text-meta ${
+                isDarkGlass ? 'text-[#9CA3AF]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
+              }`}
+            >
+              {hint}
+            </p>
+          )
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -176,11 +213,15 @@ export const AttendanceProgressBar: React.FC<{
       ? 'bg-[#F4B740]'
       : 'bg-[#E94F4F]';
 
+  const clamped = Math.min(100, Math.max(0, percentage));
+
   return (
     <div className="relative w-full h-2.5 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
-      <div
-        className={`h-full transition-all duration-500 ease-out ${barColor}`}
-        style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${clamped}%` }}
+        transition={{ duration: 0.55, ease: MOTION_EASE }}
+        className={`h-full transition-colors duration-300 ${barColor}`}
       />
       <div
         aria-hidden="true"

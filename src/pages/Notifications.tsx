@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCheck } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { SecondaryButton } from '../components/Button';
 import { NotificationItem } from '../components/NotificationItem';
@@ -58,7 +59,7 @@ export const Notifications: React.FC = () => {
               key={cat}
               type="button"
               onClick={() => setFilter(cat)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
                 filter === cat
                   ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
                   : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
@@ -87,17 +88,19 @@ export const Notifications: React.FC = () => {
         />
       ) : (
         <div className="space-y-3">
-          {filtered.map((item) => (
-            <NotificationItem
-              key={item.id}
-              item={item}
-              onToggleRead={markNotificationRead}
-              onOpen={(route) => {
-                if (!item.read) markNotificationRead(item.id);
-                if (route) navigate(route);
-              }}
-            />
-          ))}
+          <AnimatePresence initial={false}>
+            {filtered.map((item) => (
+              <NotificationItem
+                key={item.id}
+                item={item}
+                onToggleRead={markNotificationRead}
+                onOpen={(route) => {
+                  if (!item.read) markNotificationRead(item.id);
+                  if (route) navigate(route);
+                }}
+              />
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </DashboardLayout>

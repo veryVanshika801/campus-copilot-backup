@@ -176,7 +176,7 @@ export const FormInput: React.FC<FormInputProps> = ({
   );
 };
 
-export type SemanticTone = 'success' | 'warning' | 'danger' | 'accent' | 'neutral';
+export type SemanticTone = 'success' | 'warning' | 'danger' | 'accent' | 'info' | 'neutral';
 
 export const StatusText: React.FC<{
   tone: SemanticTone;
@@ -187,6 +187,7 @@ export const StatusText: React.FC<{
     warning: { textClass: 'text-[#B7790A] dark:text-[#F4B740]', Icon: Clock },
     danger: { textClass: 'text-[#E94F4F]', Icon: AlertTriangle },
     accent: { textClass: 'text-[#FF8A00]', Icon: Clock },
+    info: { textClass: 'text-[#0284C7] dark:text-[#38BDF8]', Icon: Clock },
     neutral: { textClass: 'text-[#6B7280] dark:text-[#9CA3AF]', Icon: CheckCircle2 },
   };
 

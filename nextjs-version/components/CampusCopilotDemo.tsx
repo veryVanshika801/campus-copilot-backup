@@ -97,65 +97,68 @@ const FEATURES: FeatureItem[] = [
 ];
 
 const INITIAL_COURSES: CourseAttendance[] = [
-  { code: 'CS501', name: 'Operating Systems', attended: 31, total: 36 },
-  { code: 'CS502', name: 'Database Management Systems', attended: 27, total: 38 },
-  { code: 'CS503', name: 'Computer Networks', attended: 28, total: 35 },
+  { code: 'CS501', name: 'Database Management Systems', attended: 72, total: 98 },
+  { code: 'CS502', name: 'Operating Systems', attended: 82, total: 100 },
+  { code: 'CS503', name: 'Computer Networks', attended: 88, total: 100 },
+  { code: 'CS504', name: 'Software Engineering', attended: 76, total: 96 },
+  { code: 'MA501', name: 'Engineering Mathematics', attended: 90, total: 100 },
 ];
 
 const QUERY_SAMPLES: QuerySample[] = [
   {
     id: 'clash',
-    prompt: 'Do any circulars clash with my Dec 08 DBMS exam?',
+    prompt: 'What is the DBMS exam date?',
     answer:
-      'Potential slot overlap detected on Dec 08: CS502 DBMS Internal Assessment (09:30–11:00) overlaps with Batch B2 Operating Systems Viva (10:00–12:00) in Lab 3.',
-    citationTitle: 'Academic Circular #AC-2026-14 · Page 2',
+      'Conflicting notices detected for CS501 Database Management Systems: Exam_Timetable_Official.pdf lists 10 December 2026, while the newer Exam_Timetable_Revised.pdf lists 12 December 2026. Please verify the latest official schedule.',
+    citationTitle: 'Exam_Timetable_Official.pdf vs Exam_Timetable_Revised.pdf',
     citationExcerpt:
-      'Students registered under USN range 1NT24CS060–1NT24CS100 appearing for CS502 morning evaluation must report to Batch B2 rescheduled viva at 14:00.',
+      'Official notice states 10 Dec 2026 (matches exams.json); newer revised notice states 12 Dec 2026. Both notices are preserved for verification.',
   },
   {
     id: 'policy',
-    prompt: 'Can I apply for medical condonation at 71%?',
+    prompt: 'What is the minimum attendance required?',
     answer:
-      'Yes. Students between 65.0% and 74.9% attendance are eligible for medical condonation if endorsed medical records are submitted within 5 working days of return.',
-    citationTitle: 'University Attendance Ordinance · Clause 4.2',
+      'The minimum attendance requirement is 75%. Currently CS501 Database Management Systems is at 73.47% (72/98), requiring 6 consecutive classes (78/104) to reach 75.00%.',
+    citationTitle: 'Attendance_Policy.pdf · Page 1',
     citationExcerpt:
-      'Condonation up to 10% below the mandatory 75% threshold requires Chief Medical Officer endorsement and Head of Department verification before hall ticket release.',
+      'The minimum attendance requirement is 75%.',
   },
   {
     id: 'plan',
-    prompt: 'Suggest focus blocks before Friday internals.',
+    prompt: 'Which assignments and events are coming up?',
     answer:
-      'Two 90-minute windows are open on Tuesday (14:00) and Thursday (15:30). Prioritizing CS502 Normalization and Transaction Concurrency keeps all 5 modules on pace.',
-    citationTitle: 'Semester 5 Timetable & Exam Matrix · Week 14',
+      'Immediate deadlines: SQL Query Optimization Report (CS501) due 30 Nov 2026 and Process Scheduling Worksheet (CS502) due 02 Dec 2026. Campus events include CodeSprint 2026 (05 Dec, Main Auditorium) and AI Project Showcase (18 Dec, Innovation Lab).',
+    citationTitle: 'Assignment_Notice_01.pdf & Campus_Events_December.pdf',
     citationExcerpt:
-      'Open afternoon slots between 14:00 and 16:30 carry no scheduled laboratory batches for Section B.',
+      '4 assignments tracked across CS501–CS504 and 4 December campus events across Tech, Cultural, and Sports categories.',
   },
 ];
 
 const AGENTS: AgentSpec[] = [
   {
     name: 'Policy & Regulation Agent',
-    role: 'Interprets university attendance thresholds, medical condonation windows, and academic rulebooks.',
-    sampleQuery: 'Can I apply for medical condonation at 71%?',
-    sampleOutcome: 'Cites Clause 4.2 (65%–74.9% band) and 5-day CMO endorsement rule.',
+    role: 'Interprets university attendance thresholds and academic circulars with exact page citations.',
+    sampleQuery: 'What is the minimum attendance required?',
+    sampleOutcome: 'Cites Attendance_Policy.pdf (Page 1): Minimum attendance requirement is 75%.',
   },
   {
     name: 'Schedule & Conflict Agent',
-    role: 'Compares newly uploaded examination notices against lab vivas and department circulars.',
-    sampleQuery: 'Do any circulars clash with my Dec 08 DBMS exam?',
-    sampleOutcome: 'Flags Batch B2 OS Viva overlap at 10:00 AM on Dec 08.',
+    role: 'Compares official examination timetables against newer revised notices to catch date changes.',
+    sampleQuery: 'What is the DBMS exam date?',
+    sampleOutcome:
+      'Flags conflict: Exam_Timetable_Official.pdf (10 Dec 2026) vs newer Exam_Timetable_Revised.pdf (12 Dec 2026).',
   },
   {
     name: 'Study Orchestrator Agent',
-    role: 'Synthesizes syllabus units, assignment due dates, and free timetable slots into daily plans.',
-    sampleQuery: 'Build a 5-day revision schedule for CS501.',
-    sampleOutcome: 'Allocates 90-minute blocks around Tuesday and Friday free periods.',
+    role: 'Synthesizes syllabus units, assignment due dates, and reminders into prioritized study blocks.',
+    sampleQuery: 'Build a revision plan for CS501 DBMS.',
+    sampleOutcome: 'Orders SQL Optimization Report (30 Nov) and DBMS normalization prep (07–09 Dec).',
   },
   {
     name: 'Attendance Telemetry Engine',
     role: 'Computes deterministic safe-skip counts and consecutive classes needed per subject.',
-    sampleQuery: 'How many CS502 sessions do I need for 75%?',
-    sampleOutcome: 'Calculates exact requirement: 6 consecutive classes (27/38 to 33/44).',
+    sampleQuery: 'How many CS501 DBMS classes do I need for 75%?',
+    sampleOutcome: 'Calculates exact requirement: 6 consecutive classes (72/98 = 73.47% to 78/104 = 75.00%).',
   },
 ];
 
@@ -178,7 +181,7 @@ const PARTICLES = [
 ];
 
 function computeAttendanceStatus(attended: number, total: number, threshold = 75) {
-  const pct = total > 0 ? Math.round((attended / total) * 1000) / 10 : 100;
+  const pct = total > 0 ? Math.round((attended / total) * 10000) / 100 : 100;
   const ratio = threshold / 100;
 
   if (pct < threshold) {
@@ -628,7 +631,9 @@ export const CampusOrbitDemo: React.FC = () => {
                 </h2>
               </div>
               <div className="text-xs text-[#6B7280] font-medium">
-                Active USN Profile: <span className="font-mono-tabular text-[#171717]">1NT24CS084</span> · Semester 5
+                Active Profile: <span className="text-[#171717]">Riya Sharma</span> (
+                <span className="font-mono-tabular text-[#171717]">student1 · 1NT24CS084</span>) ·
+                Computer Science · Semester 5
               </div>
             </div>
 
@@ -686,7 +691,7 @@ export const CampusOrbitDemo: React.FC = () => {
                               </span>
                             </div>
                             <span className={`font-mono-tabular text-sm font-semibold ${textColor}`}>
-                              {calc.pct.toFixed(1)}%
+                              {calc.pct.toFixed(2)}%
                             </span>
                           </div>
 

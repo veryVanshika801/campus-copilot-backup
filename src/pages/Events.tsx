@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, MapPin, Users } from 'lucide-react';
+import { Calendar, CheckCircle2, FileText, MapPin } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -10,16 +10,9 @@ import { EmptyState, SearchBar } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { CampusEvent, EventCategory } from '../types';
+import { formatDisplayDate } from '../utils/datasetAdapter';
 
-const EVENT_CATEGORIES: Array<'All' | EventCategory> = [
-  'All',
-  'Hackathons',
-  'Seminars',
-  'Workshops',
-  'Technical',
-  'Cultural',
-  'Sports',
-];
+const EVENT_CATEGORIES: Array<'All' | EventCategory> = ['All', 'Tech', 'Cultural', 'Sports'];
 
 export const Events: React.FC = () => {
   const { user, events, toggleEventRegistration, addToast } = useApp();
@@ -53,7 +46,7 @@ export const Events: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Campus Events"
-        subtitle={`Discover hackathons, workshops, seminars, cultural nights, and sports · Register with USN ${user.usn}`}
+        subtitle={`December campus events for ${user.name} (USN ${user.usn}) · ${events.length} scheduled events`}
       />
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
@@ -100,7 +93,7 @@ export const Events: React.FC = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <AnimatePresence>
             {filteredEvents.map((evt, idx) => (
               <motion.article
@@ -113,7 +106,7 @@ export const Events: React.FC = () => {
                 className="group rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-[#FF8A00]/65 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(23,23,23,0.06)]"
               >
                 <div>
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B0D10]">
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#0B0D10]">
                     <SafeImage
                       src={evt.imageUrl}
                       alt={evt.title}
@@ -125,23 +118,21 @@ export const Events: React.FC = () => {
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-2">
                       <span className="font-semibold text-[#FF8A00]">{evt.category}</span>
-                      <span className="font-mono-tabular">{evt.seatsLeft} seats left</span>
+                      <span className="font-mono-tabular">{formatDisplayDate(evt.date)}</span>
                     </div>
 
                     <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-2">
                       {evt.title}
                     </h2>
 
-                    <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed line-clamp-2 mb-4">
+                    <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-4">
                       {evt.description}
                     </p>
 
                     <div className="space-y-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                       <div className="flex items-center gap-2">
                         <Calendar className="w-3.5 h-3.5 text-[#FF8A00] shrink-0" aria-hidden="true" />
-                        <span>
-                          {evt.date} · {evt.time}
-                        </span>
+                        <span>{formatDisplayDate(evt.date)}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -181,9 +172,7 @@ export const Events: React.FC = () => {
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}
         title={detailEvent?.title || ''}
-        description={
-          detailEvent ? `${detailEvent.category} · Organized by ${detailEvent.organizer}` : ''
-        }
+        description={detailEvent ? `${detailEvent.category} · ${formatDisplayDate(detailEvent.date)}` : ''}
       >
         {detailEvent && (
           <div className="space-y-4">
@@ -192,18 +181,16 @@ export const Events: React.FC = () => {
             </p>
             <div className="rounded-lg bg-[#F8F6F0] dark:bg-[#111318] border border-[#E6E2D8] dark:border-[#242933] p-4 space-y-2 text-xs">
               <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
-                <span>
-                  {detailEvent.date} · {detailEvent.time}
-                </span>
+                <Calendar className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
+                <span>{formatDisplayDate(detailEvent.date)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
                 <span>{detailEvent.venue}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Users className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
-                <span>{detailEvent.seatsLeft} seats remaining</span>
+                <FileText className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
+                <span>Source: {detailEvent.sourceDoc}</span>
               </div>
             </div>
             <div className="flex justify-end gap-3">

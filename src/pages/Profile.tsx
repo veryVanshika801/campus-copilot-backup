@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Building2, Edit3, Hash, Mail } from 'lucide-react';
+import { BookOpen, Building2, Edit3, Hash, Mail, ShieldCheck, UserCheck } from 'lucide-react';
 import { PrimaryButton, SecondaryButton } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { AnimatedCounter, FadeSlideUp } from '../components/MotionPrimitives';
@@ -8,20 +8,21 @@ import { SafeImage } from '../components/SafeImage';
 import { FormInput } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
+import { calculateAttendancePercentage } from '../utils/attendance';
 
 export const Profile: React.FC = () => {
   const { user, updateProfile, attendance, assignments } = useApp();
   const [editOpen, setEditOpen] = useState(false);
 
   const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email);
+  const [email, setEmail] = useState(user.email || '');
   const [usn, setUsn] = useState(user.usn);
   const [department, setDepartment] = useState(user.department);
   const [semester, setSemester] = useState(user.semester);
 
   const openEditModal = () => {
     setName(user.name);
-    setEmail(user.email);
+    setEmail(user.email || '');
     setUsn(user.usn);
     setDepartment(user.department);
     setSemester(user.semester);
@@ -30,10 +31,10 @@ export const Profile: React.FC = () => {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !usn.trim()) return;
+    if (!name.trim() || !usn.trim()) return;
     updateProfile({
       name: name.trim(),
-      email: email.trim(),
+      email: email.trim() || undefined,
       usn: usn.trim().toUpperCase(),
       department: department.trim(),
       semester,
@@ -47,7 +48,7 @@ export const Profile: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Academic Profile"
-        subtitle={`University Seat Number: ${user.usn} · ${user.university}`}
+        subtitle={`${user.name} · Username: ${user.username} · USN: ${user.usn}`}
         action={
           <PrimaryButton size="sm" onClick={openEditModal}>
             <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -75,11 +76,25 @@ export const Profile: React.FC = () => {
                 <p className="font-mono-tabular text-sm text-[#FF8A00] font-semibold mt-0.5">
                   USN: {user.usn}
                 </p>
-                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">{user.university}</p>
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+                  Account: {user.username}
+                </p>
               </div>
             </div>
 
             <div className="space-y-4 text-sm">
+              <div className="flex items-center gap-3">
+                <UserCheck className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    Dataset Username
+                  </div>
+                  <div className="font-mono font-semibold text-[#171717] dark:text-white">
+                    {user.username} (user_id: {user.userId})
+                  </div>
+                </div>
+              </div>
+
               <div className="flex items-center gap-3">
                 <Hash className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
@@ -93,19 +108,9 @@ export const Profile: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
-                <div className="min-w-0">
-                  <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">College Email</div>
-                  <div className="font-medium text-[#171717] dark:text-white truncate">
-                    {user.email}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
                 <Building2 className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Department</div>
+                  <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Branch</div>
                   <div className="font-medium text-[#171717] dark:text-white">{user.department}</div>
                 </div>
               </div>
@@ -117,6 +122,30 @@ export const Profile: React.FC = () => {
                   <div className="font-medium text-[#171717] dark:text-white">{user.semester}</div>
                 </div>
               </div>
+
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
+                <div>
+                  <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    Attendance Threshold
+                  </div>
+                  <div className="font-mono-tabular font-semibold text-[#171717] dark:text-white">
+                    {user.attendanceThreshold}% minimum required
+                  </div>
+                </div>
+              </div>
+
+              {user.email && (
+                <div className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Contact Email</div>
+                    <div className="font-medium text-[#171717] dark:text-white truncate">
+                      {user.email}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </FadeSlideUp>
@@ -124,27 +153,42 @@ export const Profile: React.FC = () => {
         <FadeSlideUp delay={0.06} className="lg:col-span-7">
           <section className="h-full rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-4">
-              Enrolled Courses ({attendance.length})
+              Enrolled Subjects ({attendance.length})
             </h2>
             <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
-              {attendance.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
-                      {sub.courseCode} · {sub.courseName}
+              {attendance.map((sub) => {
+                const pct = calculateAttendancePercentage(sub.attended, sub.total);
+                const below = pct < sub.requiredPercentage;
+                return (
+                  <div
+                    key={sub.id}
+                    className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0 flex items-center gap-3">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: sub.subjectColor }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
+                          {sub.courseCode} · {sub.courseName}
+                        </div>
+                        <div className="font-mono-tabular text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+                          {sub.attended} / {sub.total} classes attended
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                      Faculty: {sub.faculty}
-                    </div>
+                    <span
+                      className={`font-mono-tabular text-xs font-semibold shrink-0 ${
+                        below ? 'text-[#E94F4F]' : 'text-[#2E9B6B]'
+                      }`}
+                    >
+                      {pct.toFixed(2)}%
+                    </span>
                   </div>
-                  <span className="font-mono-tabular text-xs font-semibold text-[#2E9B6B] shrink-0">
-                    Active
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-6 pt-5 border-t border-[#E6E2D8] dark:border-[#242933] grid grid-cols-2 gap-4">
@@ -157,8 +201,12 @@ export const Profile: React.FC = () => {
                 </div>
               </div>
               <div className="rounded-lg bg-[#F8F6F0] dark:bg-[#111318] p-4">
-                <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Academic Standing</div>
-                <div className="font-display text-3xl font-semibold text-[#2E9B6B] mt-1">Good</div>
+                <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                  Attendance Threshold
+                </div>
+                <div className="font-display text-3xl font-semibold text-[#FF8A00] mt-1 tabular-nums">
+                  {user.attendanceThreshold}%
+                </div>
               </div>
             </div>
           </section>
@@ -174,10 +222,11 @@ export const Profile: React.FC = () => {
         <form onSubmit={handleSave} className="space-y-4">
           <FormInput label="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
           <FormInput
-            label="College Email"
+            label="Contact Email (Optional)"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="Not specified in dataset"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <FormInput
@@ -193,7 +242,7 @@ export const Profile: React.FC = () => {
             />
           </div>
           <FormInput
-            label="Department"
+            label="Branch"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
           />

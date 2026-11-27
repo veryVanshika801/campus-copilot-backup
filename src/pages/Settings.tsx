@@ -217,7 +217,7 @@ export const Settings: React.FC = () => {
                 <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                   Configured via <code className="font-mono">VITE_API_BASE_URL</code>:{' '}
                   <span className="font-mono text-[#171717] dark:text-white">
-                    {API_CONFIG.baseUrl || 'Not set (Demo Mock Mode)'}
+                    {API_CONFIG.baseUrl || 'Not set (Demo Dataset Mode)'}
                   </span>
                 </p>
               </div>

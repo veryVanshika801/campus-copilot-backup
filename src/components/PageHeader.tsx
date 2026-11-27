@@ -131,7 +131,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder="Try 'DBMS', 'Attendance', 'OrbitHack', or 'CS502'..."
+          placeholder="Try 'DBMS', 'Attendance', 'CodeSprint', or 'CS501'..."
           ariaLabel="Search across campus data"
         />
         <div className="mt-4 space-y-2 max-h-72 overflow-y-auto">

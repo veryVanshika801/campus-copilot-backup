@@ -59,7 +59,7 @@ export const Attendance: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Attendance Analytics"
-        subtitle={`Academic attendance records for USN ${user.usn} · Demo simulation mode until Flask sync`}
+        subtitle={`Attendance records for ${user.name} (USN ${user.usn}) · Required threshold: ${thresholdInput}%`}
         action={
           <SecondaryButton size="sm" onClick={resetDemoData}>
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -91,7 +91,7 @@ export const Attendance: React.FC = () => {
 
               <div className="flex items-baseline gap-3 mb-2">
                 <span className="font-display text-5xl sm:text-[54px] font-semibold leading-none tabular-nums">
-                  <AnimatedCounter value={overall.percentage} decimals={1} suffix="%" />
+                  <AnimatedCounter value={overall.percentage} decimals={2} suffix="%" />
                 </span>
                 <span className="font-mono-tabular text-sm text-white/70">
                   ({overall.totalAttended} / {overall.totalClasses} classes)
@@ -150,7 +150,7 @@ export const Attendance: React.FC = () => {
                 </h2>
                 <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
                   Healthy ≥ {thresholdInput + 5}% · Near Threshold {thresholdInput}–
-                  {thresholdInput + 4.9}% · Below Required &lt; {thresholdInput}%
+                  {thresholdInput + 4.99}% · Below Required &lt; {thresholdInput}%
                 </p>
               </div>
             </div>
@@ -166,7 +166,7 @@ export const Attendance: React.FC = () => {
                     tickLine={false}
                   />
                   <Tooltip
-                    formatter={(value) => [`${value ?? 0}%`, 'Attendance']}
+                    formatter={(value) => [`${Number(value ?? 0).toFixed(2)}%`, 'Attendance']}
                     contentStyle={{
                       backgroundColor: '#0B0D10',
                       borderColor: '#242933',
@@ -211,8 +211,16 @@ export const Attendance: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#FF8A00] mb-1">
-                        {sub.courseCode} · {sub.faculty}
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#FF8A00] mb-1">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: sub.subjectColor }}
+                          aria-hidden="true"
+                        />
+                        <span>{sub.courseCode}</span>
+                        <span className="text-[#6B7280] dark:text-[#9CA3AF] font-normal">
+                          · Req {thresholdInput}%
+                        </span>
                       </div>
                       <h3 className="font-display text-xl font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
                         {sub.courseName}
@@ -225,7 +233,7 @@ export const Attendance: React.FC = () => {
                     <span className="font-display text-4xl font-semibold tabular-nums text-[#171717] dark:text-[#F8F6F0]">
                       <AnimatedCounter
                         value={metrics.percentage}
-                        decimals={1}
+                        decimals={2}
                         suffix="%"
                         durationMs={340}
                       />
@@ -295,8 +303,9 @@ export const Attendance: React.FC = () => {
               How Attendance &amp; Safe-Skip Calculations Work
             </h2>
             <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
-              Every percentage, recovery target, and safe-skip allowance is calculated locally in
-              JavaScript from your attended and total class counts: Safe skips equal{' '}
+              Every percentage (<code className="font-mono">attended / total * 100</code>), recovery
+              target, and safe-skip allowance is calculated dynamically from your attended and total
+              class counts: Safe skips equal{' '}
               <code className="font-mono text-[#171717] dark:text-white">
                 floor(attended / threshold - total)
               </code>

@@ -91,27 +91,28 @@ const WORKFLOW_STEPS = [
 const AGENTS = [
   {
     name: 'Policy & Regulation Agent',
-    role: 'Interprets university attendance thresholds, medical condonation windows, and academic rulebooks.',
-    sampleQuery: 'Can I apply for medical condonation at 71%?',
-    sampleOutcome: 'Cites Clause 4.2 (65%–74.9% band) and 5-day CMO endorsement rule.',
+    role: 'Interprets university attendance thresholds and academic circulars with exact page citations.',
+    sampleQuery: 'What is the minimum attendance required?',
+    sampleOutcome: 'Cites Attendance_Policy.pdf (Page 1): Minimum attendance requirement is 75%.',
   },
   {
     name: 'Schedule & Conflict Agent',
-    role: 'Compares newly uploaded examination notices against lab vivas and department circulars.',
-    sampleQuery: 'Do any circulars clash with my Dec 08 DBMS exam?',
-    sampleOutcome: 'Flags Batch B2 OS Viva overlap at 10:00 AM on Dec 08.',
+    role: 'Compares official examination timetables against newer revised notices to catch date changes.',
+    sampleQuery: 'What is the CS501 DBMS exam date?',
+    sampleOutcome:
+      'Flags conflict: Exam_Timetable_Official.pdf (10 Dec 2026) vs newer Exam_Timetable_Revised.pdf (12 Dec 2026).',
   },
   {
     name: 'Study Orchestrator Agent',
-    role: 'Synthesizes syllabus units, assignment due dates, and free timetable slots into daily plans.',
-    sampleQuery: 'Build a 5-day revision schedule for CS501.',
-    sampleOutcome: 'Allocates 90-minute blocks around your Tuesday & Friday free periods.',
+    role: 'Synthesizes syllabus units, assignment deadlines, and reminders into prioritized study blocks.',
+    sampleQuery: 'Build a revision plan for CS501 DBMS.',
+    sampleOutcome: 'Orders SQL Optimization Report (30 Nov) and DBMS normalization prep (07–09 Dec).',
   },
   {
     name: 'Attendance Telemetry Engine',
     role: 'Computes deterministic safe-skip counts and consecutive classes needed per subject.',
-    sampleQuery: 'How many CS502 sessions do I need for 75%?',
-    sampleOutcome: 'Calculates exact requirement: 6 consecutive classes (27/38 → 33/44).',
+    sampleQuery: 'How many CS501 DBMS classes do I need for 75%?',
+    sampleOutcome: 'Calculates exact requirement: 6 consecutive classes (72/98 = 73.47% → 78/104 = 75.00%).',
   },
 ];
 
@@ -523,7 +524,7 @@ export const Landing: React.FC = () => {
                 label: 'Deterministic JS math for class skips',
                 color: 'text-[#171717]',
               },
-              { value: 11, suffix: '', label: 'Flask REST API contracts ready', color: 'text-[#2E9B6B]' },
+              { value: 13, suffix: '', label: 'Flask REST API contracts ready', color: 'text-[#2E9B6B]' },
             ].map((stat, idx) => (
               <motion.div
                 key={stat.label}

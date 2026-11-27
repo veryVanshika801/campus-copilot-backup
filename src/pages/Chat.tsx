@@ -26,11 +26,13 @@ import { chatService } from '../services/chatService';
 import { ChatMessage, ChatThread } from '../types';
 
 const SUGGESTED_PROMPTS = [
-  'What is my attendance percentage?',
-  'Summarize my examination timetable.',
-  'Which assignments are due this week?',
+  'What is the minimum attendance required?',
+  'What is the DBMS exam date?',
+  'Show my attendance percentage breakdown.',
+  'Which assignments are due soon?',
+  'Show my Friday timetable.',
+  'What campus events are coming up?',
   'Create a study plan for my upcoming exams.',
-  'Explain the college attendance policy.',
 ];
 
 function renderInlineFormatting(text: string): React.ReactNode[] {
@@ -282,6 +284,7 @@ export const Chat: React.FC = () => {
         id: `msg-${Date.now() + 1}`,
         role: 'assistant',
         content: reply.content,
+        agent: reply.agent,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         citations: reply.citations,
         agentTrace: reply.agentTrace,
@@ -322,6 +325,7 @@ export const Chat: React.FC = () => {
           updated[assistantMessageIndex] = {
             ...updated[assistantMessageIndex],
             content: reply.content,
+            agent: reply.agent,
             citations: reply.citations,
             agentTrace: reply.agentTrace,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -351,7 +355,7 @@ export const Chat: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="AI Academic Assistant"
-        subtitle={`Context for USN ${user.usn} · Connected to Flask + Groq service layer (Demo fallback active)`}
+        subtitle={`Context for ${user.name} (USN ${user.usn}) · Connected to Flask API service layer (Demo Dataset Mode active)`}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#E6E2D8] dark:border-[#242933] overflow-hidden bg-white dark:bg-[#15181D] min-h-[600px]">
@@ -511,9 +515,14 @@ export const Chat: React.FC = () => {
                           : 'w-full border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-4 mb-2 text-[11px] opacity-70">
-                        <span className="font-semibold">
-                          {isUser ? `You (${user.usn})` : 'CampusOrbit'}
+                      <div className="flex items-center justify-between gap-4 mb-2 text-[11px] opacity-75">
+                        <span className="font-semibold flex items-center gap-2">
+                          <span>{isUser ? `${user.name} (${user.usn})` : 'CampusOrbit'}</span>
+                          {!isUser && msg.agent && (
+                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F8F6F0] dark:bg-[#111318] border border-[#E6E2D8] dark:border-[#242933] text-[#FF8A00]">
+                              agent: {msg.agent}
+                            </span>
+                          )}
                         </span>
                         <span>{msg.timestamp}</span>
                       </div>

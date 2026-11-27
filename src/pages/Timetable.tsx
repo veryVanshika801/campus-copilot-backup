@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, User } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MOTION_EASE } from '../components/MotionPrimitives';
 import { PageHeader } from '../components/PageHeader';
@@ -15,14 +15,6 @@ const WEEKDAYS: Weekday[] = [
   'Friday',
   'Saturday',
 ];
-
-const COLOR_STYLES: Record<TimetableSlot['colorKey'], string> = {
-  orange: 'border-[#FF8A00]/35 bg-[#FFF9F2] dark:bg-[#1C1611]',
-  amber: 'border-[#F4B740]/40 bg-[#FFFDF5] dark:bg-[#1A1811]',
-  green: 'border-[#2E9B6B]/35 bg-[#F4FBF7] dark:bg-[#111C17]',
-  red: 'border-[#E94F4F]/35 bg-[#FFF6F6] dark:bg-[#1C1214]',
-  neutral: 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]',
-};
 
 export const Timetable: React.FC = () => {
   const { timetable, user } = useApp();
@@ -45,18 +37,15 @@ export const Timetable: React.FC = () => {
 
   const renderSlotCard = (slot: TimetableSlot) => {
     const isCurrentClass =
-      weekOffset === 0 && slot.day === 'Friday' && slot.startTime === '10:00';
-    const isFree = slot.type === 'Free';
+      weekOffset === 0 && slot.day === 'Friday' && slot.startTime === '10:15';
 
     return (
       <div
         key={slot.id}
-        className={`rounded-xl border p-4 min-h-[126px] flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 ${
+        className={`rounded-xl border p-4 min-h-[112px] flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 ${
           isCurrentClass
             ? 'border-[#FF8A00] ring-1 ring-[#FF8A00]/40 bg-[#FFF5EB] dark:bg-[#22170F] shadow-[0_6px_18px_rgba(255,138,0,0.1)]'
-            : isFree
-            ? 'border-dashed border-[#D1D5DB] dark:border-[#2E3440] bg-[#F8F6F0]/60 dark:bg-transparent'
-            : COLOR_STYLES[slot.colorKey]
+            : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
         }`}
       >
         <div>
@@ -65,27 +54,30 @@ export const Timetable: React.FC = () => {
               {slot.startTime} – {slot.endTime}
             </span>
             {isCurrentClass ? (
-              <span className="font-semibold text-[#FF8A00]">Active Now</span>
+              <span className="font-semibold text-[#FF8A00]">Current</span>
             ) : (
-              <span className="text-[#6B7280] dark:text-[#9CA3AF]">{slot.type}</span>
+              <span
+                className="inline-flex items-center gap-1.5 font-mono-tabular text-[#6B7280] dark:text-[#9CA3AF]"
+              >
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: slot.subjectColor }}
+                  aria-hidden="true"
+                />
+                {slot.courseCode}
+              </span>
             )}
           </div>
 
           <div className="font-display text-base font-semibold text-[#171717] dark:text-[#F8F6F0] leading-snug">
-            {slot.courseCode === 'FREE'
-              ? slot.courseName
-              : `${slot.courseCode} · ${slot.courseName}`}
+            {slot.courseCode} · {slot.courseName}
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.06] space-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-          <div className="flex items-center gap-1.5">
+        <div className="mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+          <div className="flex items-center gap-1.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 shrink-0 text-[#FF8A00]" aria-hidden="true" />
-            <span className="truncate">{slot.room}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{slot.faculty}</span>
+            <span className="truncate">Room {slot.room}</span>
           </div>
         </div>
       </div>
@@ -96,7 +88,7 @@ export const Timetable: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Weekly Timetable"
-        subtitle={`Schedule for USN ${user.usn} (${user.semester}) · Monday through Saturday`}
+        subtitle={`Schedule for ${user.name} (USN ${user.usn} · ${user.semester}) · ${timetable.length} canonical classes Monday–Saturday`}
       />
 
       {/* CONTROLS TOOLBAR */}
@@ -230,7 +222,7 @@ export const Timetable: React.FC = () => {
                         isToday ? 'text-[#FF8A00]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                       }`}
                     >
-                      {isToday ? `Today · ${slots.length} slots` : `${slots.length} slots`}
+                      {isToday ? `Today · ${slots.length} classes` : `${slots.length} ${slots.length === 1 ? 'class' : 'classes'}`}
                     </span>
                   </div>
                   <div className="space-y-3.5">{slots.map(renderSlotCard)}</div>

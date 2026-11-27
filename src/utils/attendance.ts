@@ -13,7 +13,7 @@ export interface AttendanceMetrics {
 export function calculateAttendancePercentage(attended: number, total: number): number {
   if (total <= 0) return 0;
   const clampedAttended = Math.max(0, Math.min(attended, total));
-  return Number(((clampedAttended / total) * 100).toFixed(1));
+  return Number(((clampedAttended / total) * 100).toFixed(2));
 }
 
 export function calculateClassesNeeded(

@@ -287,7 +287,7 @@ export const Login: React.FC = () => {
             className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/55 bg-[#FF8A00]/10 hover:bg-[#FF8A00]/18 hover:border-[#FF8A00] hover:-translate-y-0.5 active:translate-y-0 text-xs font-medium text-[#FF8A00] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer disabled:opacity-55"
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Enter Demo Workspace (Mock USN: 1NT24CS084)</span>
+            <span>Enter Demo Workspace (USN: 1NT24CS084 · student1)</span>
           </button>
         </div>
 

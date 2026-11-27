@@ -1,635 +1,82 @@
 import {
-  Assignment,
-  AttendanceSubject,
-  CampusDocument,
-  CampusEvent,
-  ChatThread,
-  DocumentInsight,
-  Examination,
-  NotificationItem,
-  StudentProfile,
-  StudyTask,
-  SubjectGoal,
-  TimetableSlot,
-} from '../types';
+  CANONICAL_ALERTS,
+  CANONICAL_ASSIGNMENTS,
+  CANONICAL_ATTENDANCE,
+  CANONICAL_CHAT_MESSAGES,
+  CANONICAL_DOCUMENTS,
+  CANONICAL_EVENTS,
+  CANONICAL_EXAMS,
+  CANONICAL_REMINDERS,
+  CANONICAL_SUBJECTS,
+  CANONICAL_TIMETABLE,
+  CANONICAL_USERS,
+  DBMS_EXAM_NOTICE_CONFLICT,
+  DEMO_REFERENCE_DATE,
+} from './canonicalDataset';
+import {
+  ASSETS,
+  buildDocumentInsightsFromDataset,
+  buildSubjectGoalsFromDataset,
+  mapAlertList,
+  mapAssignmentList,
+  mapAttendanceList,
+  mapChatHistoryToThreads,
+  mapDocumentList,
+  mapEventList,
+  mapExamList,
+  mapRemindersToStudyTasks,
+  mapTimetableList,
+  mapUserToProfile,
+} from '../utils/datasetAdapter';
 
-export const ASSETS = {
-  heroSpace: '/src/assets/images/hero_cosmic_campus_1795802640849.jpg',
-  authCosmic: '/src/assets/images/auth_cosmic_horizon_1795802640503.jpg',
-  eventHackathon: '/src/assets/images/event_hackathon_1795802641831.jpg',
-  eventSeminar: '/src/assets/images/event_ai_seminar_1795802641740.jpg',
-  eventCultural: '/src/assets/images/event_cultural_night_1795802641648.jpg',
-  studentAvatar: '/src/assets/images/avatar_student_1795802642559.jpg',
-};
+export { ASSETS, DBMS_EXAM_NOTICE_CONFLICT, DEMO_REFERENCE_DATE };
 
-export const INITIAL_STUDENT_PROFILE: StudentProfile = {
-  id: 'stu-2026-0419',
-  name: 'Aarav Sharma',
-  email: 'aarav.sharma@nexus.edu',
-  usn: '1NT24CS084',
-  department: 'Computer Science & Engineering',
-  semester: 'Semester 5',
-  avatarUrl: ASSETS.studentAvatar,
-  university: 'National Institute of Technology',
-};
+const primaryDatasetUser = CANONICAL_USERS[0];
 
-export const INITIAL_ASSIGNMENTS: Assignment[] = [
-  {
-    id: 'asg-1',
-    title: 'B+ Tree Indexing & Query Optimizer Report',
-    courseCode: 'CS501',
-    courseName: 'Database Management Systems',
-    dueDate: '2026-11-28',
-    status: 'pending',
-    priority: 'high',
-    description: 'Benchmark clustered vs unclustered index scan costs across 100k synthetic tuples.',
-  },
-  {
-    id: 'asg-2',
-    title: 'POSIX Thread Synchronization Lab 4',
-    courseCode: 'CS502',
-    courseName: 'Operating Systems',
-    dueDate: '2026-11-25',
-    status: 'overdue',
-    priority: 'high',
-    description: 'Implement a deadlock-free bounded producer-consumer ring buffer using mutexes and condition variables.',
-  },
-  {
-    id: 'asg-3',
-    title: 'TCP Congestion Window Simulation (ns-3)',
-    courseCode: 'CS503',
-    courseName: 'Computer Networks',
-    dueDate: '2026-12-02',
-    status: 'pending',
-    priority: 'medium',
-    description: 'Compare Reno and CUBIC throughput curves under 2% packet loss.',
-  },
-  {
-    id: 'asg-4',
-    title: 'Backpropagation Matrix Calculus Worksheet',
-    courseCode: 'CS504',
-    courseName: 'Machine Learning Foundations',
-    dueDate: '2026-12-05',
-    status: 'pending',
-    priority: 'medium',
-    description: 'Derive Jacobian gradients for multi-layer perceptrons with LayerNorm.',
-  },
-  {
-    id: 'asg-5',
-    title: 'System Architecture Specification v1',
-    courseCode: 'CS505',
-    courseName: 'Software Engineering',
-    dueDate: '2026-11-21',
-    status: 'completed',
-    priority: 'low',
-    description: 'Submitted UML sequence diagrams and REST API contract review.',
-  },
-];
+export const INITIAL_SUBJECTS = CANONICAL_SUBJECTS;
 
-export const INITIAL_EXAMINATIONS: Examination[] = [
-  {
-    id: 'exm-1',
-    courseCode: 'CS501',
-    courseName: 'Database Management Systems',
-    date: '2026-12-08',
-    time: '09:30 AM – 12:30 PM',
-    venue: 'Main Academic Block · Hall B-204',
-    seatNumber: 'R14-C08',
-    syllabusUnits: ['Relational Algebra', 'Normalization (BCNF/4NF)', 'B+ Trees', 'ACID & 2PL Concurrency'],
-    daysRemaining: 11,
-  },
-  {
-    id: 'exm-2',
-    courseCode: 'CS502',
-    courseName: 'Operating Systems',
-    date: '2026-12-11',
-    time: '09:30 AM – 12:30 PM',
-    venue: 'Science Complex · Hall S-102',
-    seatNumber: 'R07-C12',
-    syllabusUnits: ['CPU Scheduling', 'Deadlocks', 'Virtual Memory & Page Replacement', 'File Systems'],
-    daysRemaining: 14,
-  },
-  {
-    id: 'exm-3',
-    courseCode: 'CS503',
-    courseName: 'Computer Networks',
-    date: '2026-12-15',
-    time: '02:00 PM – 05:00 PM',
-    venue: 'Engineering Annex · Hall E-301',
-    seatNumber: 'R21-C03',
-    syllabusUnits: ['Subnetting & CIDR', 'OSPF / BGP Routing', 'TCP Flow Control', 'TLS Handshake'],
-    daysRemaining: 18,
-  },
-  {
-    id: 'exm-4',
-    courseCode: 'CS504',
-    courseName: 'Machine Learning Foundations',
-    date: '2026-12-18',
-    time: '09:30 AM – 12:30 PM',
-    venue: 'Main Academic Block · Hall A-101',
-    seatNumber: 'R03-C19',
-    syllabusUnits: ['Bias-Variance Tradeoff', 'SVM & Kernels', 'Ensemble Boosting', 'PCA & Clustering'],
-    daysRemaining: 21,
-  },
-];
+export const INITIAL_STUDENT_PROFILE = mapUserToProfile(primaryDatasetUser);
 
-export const INITIAL_ATTENDANCE: AttendanceSubject[] = [
-  {
-    id: 'att-1',
-    courseCode: 'CS501',
-    courseName: 'Database Management Systems',
-    faculty: 'Dr. Kavita Rao',
-    attended: 34,
-    total: 40,
-    requiredPercentage: 75,
-  },
-  {
-    id: 'att-2',
-    courseCode: 'CS502',
-    courseName: 'Operating Systems',
-    faculty: 'Prof. Vikram Mehta',
-    attended: 27,
-    total: 38,
-    requiredPercentage: 75,
-  },
-  {
-    id: 'att-3',
-    courseCode: 'CS503',
-    courseName: 'Computer Networks',
-    faculty: 'Dr. Siddharth Nair',
-    attended: 29,
-    total: 37,
-    requiredPercentage: 75,
-  },
-  {
-    id: 'att-4',
-    courseCode: 'CS504',
-    courseName: 'Machine Learning Foundations',
-    faculty: 'Dr. Ananya Bose',
-    attended: 31,
-    total: 34,
-    requiredPercentage: 75,
-  },
-  {
-    id: 'att-5',
-    courseCode: 'CS505',
-    courseName: 'Software Engineering',
-    faculty: 'Prof. Rohan Kulkarni',
-    attended: 24,
-    total: 30,
-    requiredPercentage: 75,
-  },
-];
+export const INITIAL_ATTENDANCE = mapAttendanceList(
+  CANONICAL_ATTENDANCE,
+  CANONICAL_SUBJECTS,
+  primaryDatasetUser.attendance_threshold
+);
 
-export const INITIAL_TIMETABLE: TimetableSlot[] = [
-  // Monday
-  { id: 'tt-m1', day: 'Monday', startTime: '09:00', endTime: '10:00', courseCode: 'CS501', courseName: 'Database Management Systems', faculty: 'Dr. Kavita Rao', room: 'LH-204', type: 'Lecture', colorKey: 'orange' },
-  { id: 'tt-m2', day: 'Monday', startTime: '10:00', endTime: '11:00', courseCode: 'CS502', courseName: 'Operating Systems', faculty: 'Prof. Vikram Mehta', room: 'LH-204', type: 'Lecture', colorKey: 'amber' },
-  { id: 'tt-m3', day: 'Monday', startTime: '11:15', endTime: '12:15', courseCode: 'CS504', courseName: 'Machine Learning Foundations', faculty: 'Dr. Ananya Bose', room: 'LH-108', type: 'Lecture', colorKey: 'green' },
-  { id: 'tt-m4', day: 'Monday', startTime: '14:00', endTime: '16:00', courseCode: 'CS501L', courseName: 'DBMS Query & Indexing Lab', faculty: 'Dr. Kavita Rao', room: 'Lab-3B', type: 'Lab', colorKey: 'orange' },
-  // Tuesday
-  { id: 'tt-t1', day: 'Tuesday', startTime: '09:00', endTime: '10:00', courseCode: 'CS503', courseName: 'Computer Networks', faculty: 'Dr. Siddharth Nair', room: 'LH-302', type: 'Lecture', colorKey: 'neutral' },
-  { id: 'tt-t2', day: 'Tuesday', startTime: '10:00', endTime: '11:00', courseCode: 'FREE', courseName: 'Independent Study Window', faculty: 'Central Library', room: 'Reading Hall', type: 'Free', colorKey: 'neutral' },
-  { id: 'tt-t3', day: 'Tuesday', startTime: '11:15', endTime: '12:15', courseCode: 'CS505', courseName: 'Software Engineering', faculty: 'Prof. Rohan Kulkarni', room: 'LH-201', type: 'Lecture', colorKey: 'amber' },
-  { id: 'tt-t4', day: 'Tuesday', startTime: '14:00', endTime: '16:00', courseCode: 'CS502L', courseName: 'Operating Systems Kernel Lab', faculty: 'Prof. Vikram Mehta', room: 'Lab-1A', type: 'Lab', colorKey: 'red' },
-  // Wednesday
-  { id: 'tt-w1', day: 'Wednesday', startTime: '09:00', endTime: '10:00', courseCode: 'CS504', courseName: 'Machine Learning Foundations', faculty: 'Dr. Ananya Bose', room: 'LH-108', type: 'Lecture', colorKey: 'green' },
-  { id: 'tt-w2', day: 'Wednesday', startTime: '10:00', endTime: '11:00', courseCode: 'CS501', courseName: 'Database Management Systems', faculty: 'Dr. Kavita Rao', room: 'LH-204', type: 'Lecture', colorKey: 'orange' },
-  { id: 'tt-w3', day: 'Wednesday', startTime: '11:15', endTime: '12:15', courseCode: 'CS503', courseName: 'Computer Networks', faculty: 'Dr. Siddharth Nair', room: 'LH-302', type: 'Tutorial', colorKey: 'neutral' },
-  { id: 'tt-w4', day: 'Wednesday', startTime: '14:00', endTime: '15:00', courseCode: 'FREE', courseName: 'Project Mentor Office Hours', faculty: 'Innovation Studio', room: 'Bay 4', type: 'Free', colorKey: 'neutral' },
-  // Thursday
-  { id: 'tt-th1', day: 'Thursday', startTime: '09:00', endTime: '10:00', courseCode: 'CS502', courseName: 'Operating Systems', faculty: 'Prof. Vikram Mehta', room: 'LH-204', type: 'Lecture', colorKey: 'amber' },
-  { id: 'tt-th2', day: 'Thursday', startTime: '10:00', endTime: '11:00', courseCode: 'CS505', courseName: 'Software Engineering', faculty: 'Prof. Rohan Kulkarni', room: 'LH-201', type: 'Lecture', colorKey: 'amber' },
-  { id: 'tt-th3', day: 'Thursday', startTime: '11:15', endTime: '12:15', courseCode: 'CS501', courseName: 'Database Management Systems', faculty: 'Dr. Kavita Rao', room: 'LH-204', type: 'Tutorial', colorKey: 'orange' },
-  { id: 'tt-th4', day: 'Thursday', startTime: '14:00', endTime: '16:00', courseCode: 'CS503L', courseName: 'Network Simulation Lab', faculty: 'Dr. Siddharth Nair', room: 'Lab-2C', type: 'Lab', colorKey: 'neutral' },
-  // Friday (Today in metadata: 2026-11-27 is Friday!)
-  { id: 'tt-f1', day: 'Friday', startTime: '09:00', endTime: '10:00', courseCode: 'CS503', courseName: 'Computer Networks', faculty: 'Dr. Siddharth Nair', room: 'LH-302', type: 'Lecture', colorKey: 'neutral' },
-  { id: 'tt-f2', day: 'Friday', startTime: '10:00', endTime: '11:00', courseCode: 'CS501', courseName: 'Database Management Systems', faculty: 'Dr. Kavita Rao', room: 'LH-204', type: 'Lecture', colorKey: 'orange' },
-  { id: 'tt-f3', day: 'Friday', startTime: '11:15', endTime: '12:15', courseCode: 'CS504', courseName: 'Machine Learning Foundations', faculty: 'Dr. Ananya Bose', room: 'LH-108', type: 'Lecture', colorKey: 'green' },
-  { id: 'tt-f4', day: 'Friday', startTime: '14:00', endTime: '15:00', courseCode: 'CS505', courseName: 'Software Engineering', faculty: 'Prof. Rohan Kulkarni', room: 'LH-201', type: 'Tutorial', colorKey: 'amber' },
-  // Saturday
-  { id: 'tt-s1', day: 'Saturday', startTime: '09:30', endTime: '11:30', courseCode: 'CS504L', courseName: 'Applied ML Studio Workshop', faculty: 'Dr. Ananya Bose', room: 'AI Lab-4', type: 'Lab', colorKey: 'green' },
-  { id: 'tt-s2', day: 'Saturday', startTime: '11:30', endTime: '12:30', courseCode: 'FREE', courseName: 'Coding Club & Peer Review', faculty: 'Student Hub', room: 'Hall C', type: 'Free', colorKey: 'neutral' },
-];
+export const INITIAL_ASSIGNMENTS = mapAssignmentList(
+  CANONICAL_ASSIGNMENTS,
+  CANONICAL_SUBJECTS,
+  DEMO_REFERENCE_DATE
+);
 
-export const INITIAL_DOCUMENTS: CampusDocument[] = [
-  {
-    id: 'doc-1',
-    title: 'End-Semester Examination Schedule (Odd Sem 2026)',
-    fileName: 'COE_EndSem_Timetable_2026.pdf',
-    uploadDate: '2026-11-24',
-    category: 'Examination Notices',
-    status: 'Conflict Flagged',
-    pageCount: 6,
-    sizeLabel: '1.4 MB',
-    summary: 'Official Controller of Examinations circular listing room allocations, reporting times, and revised dates for 5th-semester CSE core papers.',
-    keyClauses: [
-      'CS501 (DBMS) moved from Dec 07 to Dec 08, 09:30 AM in Main Academic Block Hall B-204.',
-      'Students must carry valid physical ID cards 20 minutes prior to seating.',
-      'Scientific non-programmable calculators permitted only for CS503 & CS504.',
-    ],
-  },
-  {
-    id: 'doc-2',
-    title: 'Academic Attendance & Condonation Policy 2026–27',
-    fileName: 'Academic_Attendance_Regulations_v4.pdf',
-    uploadDate: '2026-11-18',
-    category: 'Attendance Policies',
-    status: 'Indexed',
-    pageCount: 12,
-    sizeLabel: '2.1 MB',
-    summary: 'University senate directive defining minimum 75% mandatory attendance per registered course and medical condonation submission rules.',
-    keyClauses: [
-      'Minimum 75.0% attendance required independently for theory and laboratory components.',
-      'Medical condonation up to 10% (65%–74.9%) requires Chief Medical Officer endorsement within 5 working days.',
-      'Duty leave for national hackathons must be pre-approved by the Head of Department.',
-    ],
-  },
-  {
-    id: 'doc-3',
-    title: 'DBMS Lab & Query Optimizer Submission Guidelines',
-    fileName: 'CS501_Assignment3_Rubric.pdf',
-    uploadDate: '2026-11-20',
-    category: 'Assignment Notices',
-    status: 'Indexed',
-    pageCount: 4,
-    sizeLabel: '640 KB',
-    summary: 'Grading rubric and dataset benchmark requirements for B+ Tree indexing and query plan comparison.',
-    keyClauses: [
-      'Submission deadline: Nov 28, 2026 at 11:59 PM on the Department Portal.',
-      'Include EXPLAIN ANALYZE execution trees for both indexed and sequential scans.',
-      'Late penalty: 10% deduction per 24 hours up to 72 hours.',
-    ],
-  },
-  {
-    id: 'doc-4',
-    title: 'Department Circular: Revised OS Lab Evaluation Dates',
-    fileName: 'CSE_OS_Viva_Circular_Nov25.pdf',
-    uploadDate: '2026-11-25',
-    category: 'Academic Regulations',
-    status: 'Conflict Flagged',
-    pageCount: 2,
-    sizeLabel: '410 KB',
-    summary: 'Supplemental department notice scheduling CS502 practical viva evaluations across Dec 07–08.',
-    keyClauses: [
-      'Batch B2 Operating Systems practical viva scheduled on Dec 08 at 10:00 AM.',
-      'Overlaps with newly shifted CS501 DBMS theory examination window (09:30 AM – 12:30 PM).',
-    ],
-  },
-  {
-    id: 'doc-5',
-    title: 'OrbitHack 2026 National Hackathon Rulebook',
-    fileName: 'OrbitHack_2026_Participant_Handbook.pdf',
-    uploadDate: '2026-11-22',
-    category: 'Campus Event Notices',
-    status: 'Indexed',
-    pageCount: 9,
-    sizeLabel: '3.2 MB',
-    summary: 'Tracks, judging criteria, hardware lab access, and duty-leave eligibility for the 36-hour campus hackathon.',
-    keyClauses: [
-      'Team size: 2 to 4 students across any engineering discipline.',
-      'On-duty academic attendance credit granted for Dec 04 afternoon sessions.',
-    ],
-  },
-];
+export const INITIAL_EXAMINATIONS = mapExamList(
+  CANONICAL_EXAMS,
+  CANONICAL_SUBJECTS,
+  DEMO_REFERENCE_DATE
+);
 
-export const INITIAL_DOCUMENT_INSIGHTS: DocumentInsight[] = [
-  {
-    id: 'ins-1',
-    type: 'Conflicting Notice',
-    title: 'Dec 08 Schedule Overlap Detected',
-    detail: 'CSE OS Viva Circular schedules Batch B2 practical viva on Dec 08 at 10:00 AM, overlapping with the revised CS501 DBMS End-Sem Exam (09:30 AM – 12:30 PM). Contact Prof. Vikram Mehta for slot rescheduling.',
-    sourceDoc: 'CSE_OS_Viva_Circular_Nov25.pdf · COE_EndSem_Timetable_2026.pdf',
-    dateLabel: '2026-12-08',
-    severity: 'critical',
-  },
-  {
-    id: 'ins-2',
-    type: 'Exam Change',
-    title: 'CS501 DBMS Exam Date Shifted by 1 Day',
-    detail: 'Controller of Examinations moved CS501 from Dec 07 to Dec 08 (09:30 AM) in Hall B-204.',
-    sourceDoc: 'COE_EndSem_Timetable_2026.pdf (Page 2)',
-    dateLabel: '2026-12-08',
-    severity: 'warning',
-  },
-  {
-    id: 'ins-3',
-    type: 'Deadline',
-    title: 'DBMS Query Optimizer Report Due Tomorrow',
-    detail: 'Submit PDF report + EXPLAIN ANALYZE logs before 11:59 PM on Nov 28 to avoid the 10% late penalty.',
-    sourceDoc: 'CS501_Assignment3_Rubric.pdf (Page 1)',
-    dateLabel: '2026-11-28',
-    severity: 'warning',
-  },
-  {
-    id: 'ins-4',
-    type: 'Important Date',
-    title: 'Medical Condonation Filing Window Closes Dec 03',
-    detail: 'Students below 75% (currently CS502 Operating Systems at 71.1%) must submit condonation or attend 6 consecutive sessions.',
-    sourceDoc: 'Academic_Attendance_Regulations_v4.pdf (Page 4)',
-    dateLabel: '2026-12-03',
-    severity: 'info',
-  },
-];
+export const INITIAL_TIMETABLE = mapTimetableList(CANONICAL_TIMETABLE, CANONICAL_SUBJECTS);
 
-export const INITIAL_CHAT_THREADS: ChatThread[] = [
-  {
-    id: 'thr-1',
-    title: 'Exam schedule & CS502 attendance recovery',
-    updatedAt: 'Today, 09:42 AM',
-    messages: [
-      {
-        id: 'msg-1',
-        role: 'user',
-        content: 'Summarize my examination timetable and check if any circular conflicts with my schedule.',
-        timestamp: '09:41 AM',
-      },
-      {
-        id: 'msg-2',
-        role: 'assistant',
-        content: `### End-Semester Examination Summary (Dec 2026)
+export const INITIAL_DOCUMENTS = mapDocumentList(CANONICAL_DOCUMENTS);
 
-Your four registered 5th-semester core examinations begin on **December 8, 2026**. One **schedule conflict** was flagged across your uploaded circulars.
+export const INITIAL_DOCUMENT_INSIGHTS = buildDocumentInsightsFromDataset();
 
-| Course | Subject | Revised Date | Time & Venue | Seat |
-| :--- | :--- | :--- | :--- | :--- |
-| **CS501** | Database Management Systems | Dec 08, 2026 | 09:30 AM · Hall B-204 | R14-C08 |
-| **CS502** | Operating Systems | Dec 11, 2026 | 09:30 AM · Hall S-102 | R07-C12 |
-| **CS503** | Computer Networks | Dec 15, 2026 | 02:00 PM · Hall E-301 | R21-C03 |
-| **CS504** | Machine Learning Foundations | Dec 18, 2026 | 09:30 AM · Hall A-101 | R03-C19 |
+export const INITIAL_CHAT_THREADS = mapChatHistoryToThreads(CANONICAL_CHAT_MESSAGES);
 
-#### Actionable Findings
-- **Conflict Alert:** \`CSE_OS_Viva_Circular_Nov25.pdf\` assigns Batch B2 OS Viva on **Dec 08 at 10:00 AM**, directly overlapping with your shifted **CS501 DBMS exam**.
-- **Attendance Check:** Your Operating Systems (CS502) attendance is **71.1% (27/38)**—you must attend **6 consecutive classes** to reach the mandatory 75.0% exam eligibility threshold.`,
-        timestamp: '09:42 AM',
-        citations: [
-          {
-            id: 'cit-1',
-            documentTitle: 'COE_EndSem_Timetable_2026.pdf',
-            section: 'Section 2.1 · CSE Semester 5 Revised Dates',
-            page: 2,
-            excerpt: 'CS501 Database Management Systems rescheduled to 08 Dec 2026 (09:30–12:30) at Main Academic Block Hall B-204.',
-          },
-          {
-            id: 'cit-2',
-            documentTitle: 'CSE_OS_Viva_Circular_Nov25.pdf',
-            section: 'Batch Allocation Table',
-            page: 1,
-            excerpt: 'Batch B2 (USN 1NT24CS060–1NT24CS100): Practical Viva on 08 Dec 2026 at 10:00 AM, Lab-1A.',
-          },
-        ],
-        agentTrace: [
-          { step: 'Query Received', detail: 'Parsed multi-intent request (exam_schedule + conflict_check)', status: 'done' },
-          { step: 'Intent Identified', detail: 'Calendar extraction & cross-document contradiction analysis', status: 'done' },
-          { step: 'Agent Selected', detail: 'Academic Policy & Schedule Verification Agent', status: 'done' },
-          { step: 'Documents Retrieved', detail: 'Matched 3 chunks across COE_EndSem_Timetable & CSE_OS_Viva_Circular', status: 'done' },
-          { step: 'Response Generated', detail: 'Synthesized structured schedule table with 2 verified citations', status: 'done' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'thr-2',
-    title: 'College attendance & condonation rules',
-    updatedAt: 'Yesterday, 06:15 PM',
-    messages: [
-      {
-        id: 'msg-3',
-        role: 'user',
-        content: 'Explain the college attendance policy and medical condonation limits.',
-        timestamp: '06:14 PM',
-      },
-      {
-        id: 'msg-4',
-        role: 'assistant',
-        content: `### University Attendance Policy Highlights
+export const INITIAL_STUDY_TASKS = mapRemindersToStudyTasks(
+  CANONICAL_REMINDERS,
+  CANONICAL_SUBJECTS,
+  CANONICAL_ASSIGNMENTS,
+  CANONICAL_EXAMS,
+  DEMO_REFERENCE_DATE
+);
 
-Per **Academic_Attendance_Regulations_v4.pdf**, eligibility for end-semester examinations is evaluated per subject:
+export const INITIAL_SUBJECT_GOALS = buildSubjectGoalsFromDataset(
+  CANONICAL_SUBJECTS,
+  INITIAL_EXAMINATIONS,
+  INITIAL_ASSIGNMENTS
+);
 
-- **Standard Threshold:** Minimum **75.0%** attendance in every registered theory and lab course.
-- **Medical Condonation Band (65.0% – 74.9%):** Students with documented medical grounds may apply for up to **10%** condonation, subject to Chief Medical Officer endorsement within **5 working days** of recovery.
-- **Event Duty Leave:** Authorized participation in national hackathons (including OrbitHack 2026) grants on-duty credit when pre-approved by the HOD.`,
-        timestamp: '06:15 PM',
-        citations: [
-          {
-            id: 'cit-3',
-            documentTitle: 'Academic_Attendance_Regulations_v4.pdf',
-            section: 'Clause 4.2 · Condonation & Duty Leave',
-            page: 4,
-            excerpt: 'Medical condonation up to 10% may be granted only if aggregate attendance is at least 65% and documents are verified within 5 working days.',
-          },
-        ],
-        agentTrace: [
-          { step: 'Query Received', detail: 'Policy lookup for attendance and condonation', status: 'done' },
-          { step: 'Intent Identified', detail: 'Regulation & threshold compliance query', status: 'done' },
-          { step: 'Agent Selected', detail: 'Academic Policy RAG Agent', status: 'done' },
-          { step: 'Documents Retrieved', detail: 'Retrieved Clause 4.2 from Academic_Attendance_Regulations_v4.pdf', status: 'done' },
-          { step: 'Response Generated', detail: 'Formatted concise policy breakdown', status: 'done' },
-        ],
-      },
-    ],
-  },
-];
+export const INITIAL_EVENTS = mapEventList(CANONICAL_EVENTS);
 
-export const INITIAL_STUDY_TASKS: StudyTask[] = [
-  {
-    id: 'tsk-1',
-    title: 'Benchmark B+ Tree index scan vs seq scan logs',
-    courseCode: 'CS501',
-    courseName: 'Database Management Systems',
-    day: 'Today',
-    timeSlot: '04:30 PM – 06:00 PM',
-    durationMinutes: 90,
-    completed: false,
-    priority: 'high',
-  },
-  {
-    id: 'tsk-2',
-    title: 'Debug POSIX mutex ring buffer deadlock test',
-    courseCode: 'CS502',
-    courseName: 'Operating Systems',
-    day: 'Today',
-    timeSlot: '07:00 PM – 08:30 PM',
-    durationMinutes: 90,
-    completed: false,
-    priority: 'high',
-  },
-  {
-    id: 'tsk-3',
-    title: 'Solve 12 BCNF & 4NF decomposition problems',
-    courseCode: 'CS501',
-    courseName: 'Database Management Systems',
-    day: 'Saturday',
-    timeSlot: '10:00 AM – 11:30 AM',
-    durationMinutes: 90,
-    completed: true,
-    priority: 'medium',
-  },
-  {
-    id: 'tsk-4',
-    title: 'Plot ns-3 CUBIC vs Reno congestion windows',
-    courseCode: 'CS503',
-    courseName: 'Computer Networks',
-    day: 'Sunday',
-    timeSlot: '02:00 PM – 03:30 PM',
-    durationMinutes: 90,
-    completed: false,
-    priority: 'medium',
-  },
-  {
-    id: 'tsk-5',
-    title: 'Review SVM dual formulation & kernel trick notes',
-    courseCode: 'CS504',
-    courseName: 'Machine Learning Foundations',
-    day: 'Monday',
-    timeSlot: '05:30 PM – 07:00 PM',
-    durationMinutes: 90,
-    completed: true,
-    priority: 'low',
-  },
-];
-
-export const INITIAL_SUBJECT_GOALS: SubjectGoal[] = [
-  { id: 'sg-1', courseCode: 'CS501', courseName: 'Database Management Systems', completedHours: 14, targetHours: 20 },
-  { id: 'sg-2', courseCode: 'CS502', courseName: 'Operating Systems', completedHours: 11, targetHours: 18 },
-  { id: 'sg-3', courseCode: 'CS503', courseName: 'Computer Networks', completedHours: 9, targetHours: 15 },
-  { id: 'sg-4', courseCode: 'CS504', courseName: 'Machine Learning Foundations', completedHours: 12, targetHours: 16 },
-];
-
-export const INITIAL_EVENTS: CampusEvent[] = [
-  {
-    id: 'evt-1',
-    title: 'OrbitHack 2026 · 36-Hour National AI & Systems Hackathon',
-    date: '2026-12-04',
-    time: '05:00 PM Onwards',
-    venue: 'Central Innovation Pavilion',
-    category: 'Hackathons',
-    description: 'Build production prototypes across Agentic AI, Campus Infrastructure, and Edge Robotics with $6,000 in engineering grants and approved academic duty leave.',
-    imageUrl: ASSETS.eventHackathon,
-    organizer: 'ACM Student Chapter & Innovation Lab',
-    seatsLeft: 14,
-    registered: true,
-  },
-  {
-    id: 'evt-2',
-    title: 'Retrieval-Augmented Systems at Scale · Keynote Symposium',
-    date: '2026-12-01',
-    time: '04:00 PM – 06:00 PM',
-    venue: 'Main Auditorium · Hall A',
-    category: 'Seminars',
-    description: 'Deep dive into hybrid vector indexing, low-latency inference pipelines, and multi-agent verification architectures with industry principal engineers.',
-    imageUrl: ASSETS.eventSeminar,
-    organizer: 'Department of Computer Science',
-    seatsLeft: 38,
-    registered: false,
-  },
-  {
-    id: 'evt-3',
-    title: 'Solstice Amphitheater · Acoustic & Indie Night',
-    date: '2026-12-06',
-    time: '06:30 PM – 09:30 PM',
-    venue: 'Open-Air Campus Amphitheater',
-    category: 'Cultural',
-    description: 'Annual pre-exam twilight showcase featuring student acoustic ensembles, spoken word, and light architecture installations.',
-    imageUrl: ASSETS.eventCultural,
-    organizer: 'Student Cultural Council',
-    seatsLeft: 82,
-    registered: false,
-  },
-  {
-    id: 'evt-4',
-    title: 'Kernel Tracing & eBPF Observability Workshop',
-    date: '2026-11-30',
-    time: '03:00 PM – 05:30 PM',
-    venue: 'Systems Lab · Room 1A',
-    category: 'Workshops',
-    description: 'Hands-on Linux kernel debugging workshop covering syscall profiling, scheduling latency graphs, and lock contention analysis.',
-    imageUrl: ASSETS.eventHackathon,
-    organizer: 'Systems & Security Guild',
-    seatsLeft: 9,
-    registered: false,
-  },
-  {
-    id: 'evt-5',
-    title: 'Inter-Department Floodlight Futsal Cup',
-    date: '2026-12-03',
-    time: '05:30 PM – 08:30 PM',
-    venue: 'North Campus Sports Arena',
-    category: 'Sports',
-    description: 'Knockout 5-a-side evening tournament under floodlights. Open registrations for CSE, ECE, and Mechanical squads.',
-    imageUrl: ASSETS.eventCultural,
-    organizer: 'Campus Athletics Board',
-    seatsLeft: 6,
-    registered: false,
-  },
-  {
-    id: 'evt-6',
-    title: 'Robotics & Autonomous Navigation Showcase',
-    date: '2026-12-09',
-    time: '11:00 AM – 03:00 PM',
-    venue: 'Engineering Atrium',
-    category: 'Technical',
-    description: 'Live rover SLAM demonstrations, LiDAR path-planning trials, and student hardware team poster sessions.',
-    imageUrl: ASSETS.eventSeminar,
-    organizer: 'Robotics Collective',
-    seatsLeft: 45,
-    registered: false,
-  },
-];
-
-export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 'ntf-1',
-    title: 'Document Conflict Alert: Dec 08 Schedule',
-    message: 'Batch B2 Operating Systems practical viva overlaps with your shifted CS501 DBMS End-Sem Exam.',
-    category: 'Conflict',
-    timestamp: '18 mins ago',
-    read: false,
-    actionRoute: '/documents',
-  },
-  {
-    id: 'ntf-2',
-    title: 'Attendance Warning: CS502 Operating Systems',
-    message: 'Your attendance stands at 71.1% (27/38). Attend the next 6 classes consecutively to cross 75.0%.',
-    category: 'Attendance',
-    timestamp: '1 hour ago',
-    read: false,
-    actionRoute: '/attendance',
-  },
-  {
-    id: 'ntf-3',
-    title: 'Assignment Due Tomorrow: B+ Tree Report',
-    message: 'CS501 Query Optimizer Report is due Nov 28 at 11:59 PM on the Department Portal.',
-    category: 'Assignment',
-    timestamp: '3 hours ago',
-    read: false,
-    actionRoute: '/planner',
-  },
-  {
-    id: 'ntf-4',
-    title: 'Exam Timetable Updated by Controller of Exams',
-    message: 'CS501 examination moved to Dec 08, 09:30 AM in Hall B-204. Seat R14-C08 confirmed.',
-    category: 'Examination',
-    timestamp: 'Yesterday',
-    read: true,
-    actionRoute: '/documents',
-  },
-  {
-    id: 'ntf-5',
-    title: 'OrbitHack 2026 Duty Leave Approved',
-    message: 'Your team registration is confirmed. Academic duty-leave slip is ready for Dec 04 afternoon classes.',
-    category: 'Event',
-    timestamp: '2 days ago',
-    read: true,
-    actionRoute: '/events',
-  },
-  {
-    id: 'ntf-6',
-    title: 'Overdue Task: POSIX Thread Lab 4',
-    message: 'CS502 Lab 4 deadline passed on Nov 25. Submit with lab instructor approval to minimize penalty.',
-    category: 'Assignment',
-    timestamp: '2 days ago',
-    read: true,
-    actionRoute: '/planner',
-  },
-];
+export const INITIAL_NOTIFICATIONS = mapAlertList(CANONICAL_ALERTS);

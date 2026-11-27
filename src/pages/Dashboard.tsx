@@ -37,12 +37,14 @@ import { SkeletonLoader, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { dashboardService } from '../services/dashboardService';
-import { evaluateOverallAttendance, evaluateSubjectAttendance } from '../utils/attendance';
+import { evaluateSubjectAttendance } from '../utils/attendance';
+import { aggregateDashboardMetrics, formatDisplayDate } from '../utils/datasetAdapter';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const {
     user,
+    subjects,
     settings,
     assignments,
     examinations,
@@ -64,29 +66,28 @@ export const Dashboard: React.FC = () => {
       .finally(() => {
         setTimeout(() => {
           if (active) setHydrating(false);
-        }, 180);
+        }, 160);
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const firstName = user.name.split(' ')[0] || 'User';
-  const overall = evaluateOverallAttendance(attendance, settings.attendanceThreshold);
+  const firstName = user.name.split(' ')[0] || 'Student';
+  const summary = aggregateDashboardMetrics({
+    attendance,
+    assignments,
+    examinations,
+    timetable,
+    studyTasks,
+    notifications,
+    threshold: settings.attendanceThreshold,
+  });
 
-  const pendingAssignments = assignments.filter((a) => a.status !== 'completed');
-  const overdueAssignments = assignments.filter((a) => a.status === 'overdue');
-  const todayClasses = timetable.filter((slot) => slot.day === 'Friday' && slot.type !== 'Free');
-  const completedStudyTasks = studyTasks.filter((t) => t.completed).length;
-  const studyCompletionPct =
-    studyTasks.length > 0 ? Math.round((completedStudyTasks / studyTasks.length) * 100) : 0;
-
-  const belowThresholdSubjects = attendance
-    .map((s) => ({
-      ...s,
-      metrics: evaluateSubjectAttendance(s, settings.attendanceThreshold),
-    }))
-    .filter((s) => s.metrics.status === 'critical');
+  const inProgressCount = assignments.filter((a) => a.status === 'in_progress').length;
+  const nextAssignment = summary.pendingAssignments[0];
+  const nextExam = summary.upcomingExams[0];
+  const nextEvent = events[0];
 
   const chartData = attendance.map((s) => {
     const metrics = evaluateSubjectAttendance(s, settings.attendanceThreshold);
@@ -108,7 +109,7 @@ export const Dashboard: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title={`Good morning, ${firstName}.`}
-        subtitle={`USN ${user.usn} · ${user.department} · ${user.semester} · Friday, Nov 27, 2026`}
+        subtitle={`USN ${user.usn} (${user.username}) · ${user.department} · ${user.semester} · Friday, Nov 27, 2026`}
       />
 
       {/* COMPACT AI DAILY BRIEFING */}
@@ -129,21 +130,33 @@ export const Dashboard: React.FC = () => {
             <div className="space-y-3 max-w-3xl">
               <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740]">
                 <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
-                <span>Daily Briefing · USN {user.usn}</span>
+                <span>Academic Briefing · {user.name} · USN {user.usn}</span>
               </div>
               <h2
                 id="daily-briefing-heading"
                 className="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-balance leading-[1.2]"
               >
-                {overdueAssignments.length > 0
-                  ? `${overdueAssignments.length} overdue lab, ${belowThresholdSubjects.length} attendance warning, and ${todayClasses.length} classes scheduled today.`
-                  : `All systems nominal: ${pendingAssignments.length} active assignments and ${todayClasses.length} classes scheduled today.`}
+                {summary.criticalAttendanceSubjects.length > 0
+                  ? `${summary.criticalAttendanceSubjects[0].courseCode} DBMS is at ${summary.criticalAttendanceSubjects[0].metrics.percentage.toFixed(2)}% (below ${settings.attendanceThreshold}%), ${summary.pendingAssignments.length} active assignments, and ${summary.todayClasses.length} classes today.`
+                  : `All ${subjects.length} subjects meet the ${settings.attendanceThreshold}% requirement, with ${summary.pendingAssignments.length} active assignments and ${summary.todayClasses.length} classes today.`}
               </h2>
               <p className="text-sm text-white/75 leading-relaxed">
-                Next examination:{' '}
-                <strong className="font-semibold text-white">{examinations[0]?.courseCode}</strong>{' '}
-                in {examinations[0]?.daysRemaining} days ({examinations[0]?.date}) · {unreadCount}{' '}
-                unread campus alerts.
+                {nextAssignment ? (
+                  <>
+                    Next deadline:{' '}
+                    <strong className="font-semibold text-white">{nextAssignment.title}</strong> (
+                    {formatDisplayDate(nextAssignment.dueDate)}) ·{' '}
+                  </>
+                ) : null}
+                {nextExam ? (
+                  <>
+                    Next exam:{' '}
+                    <strong className="font-semibold text-white">{nextExam.courseCode}</strong> on{' '}
+                    {formatDisplayDate(nextExam.date)}
+                    {summary.hasExamConflict ? ' (notice conflict flagged: 10 Dec vs 12 Dec)' : ''} ·{' '}
+                  </>
+                ) : null}
+                {unreadCount} unread alerts.
               </p>
             </div>
 
@@ -162,25 +175,31 @@ export const Dashboard: React.FC = () => {
         <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
           <StaggerItem>
             <StatCard
-              title="Pending Assignments"
-              value={pendingAssignments.length}
-              animatedNumber={pendingAssignments.length}
+              title="Active Assignments"
+              value={summary.pendingAssignments.length}
+              animatedNumber={summary.pendingAssignments.length}
               subtitle={
-                overdueAssignments.length > 0
-                  ? `${overdueAssignments.length} overdue · ${pendingAssignments.length - overdueAssignments.length} upcoming`
-                  : 'All due dates ahead'
+                nextAssignment
+                  ? `Next: ${formatDisplayDate(nextAssignment.dueDate)} · ${inProgressCount} in progress`
+                  : 'All assignments completed'
               }
               icon={BookCheck}
-              tone={overdueAssignments.length > 0 ? 'red' : 'orange'}
+              tone={summary.overdueAssignments.length > 0 ? 'red' : 'orange'}
               onClick={() => navigate('/planner')}
             />
           </StaggerItem>
           <StaggerItem>
             <StatCard
               title="Upcoming Exams"
-              value={examinations.length}
-              animatedNumber={examinations.length}
-              subtitle={`Starts ${examinations[0]?.date} (${examinations[0]?.courseCode})`}
+              value={summary.upcomingExams.length}
+              animatedNumber={summary.upcomingExams.length}
+              subtitle={
+                nextExam
+                  ? `${nextExam.courseCode} ${formatDisplayDate(nextExam.date)}${
+                      summary.hasExamConflict ? ' · Conflict' : ''
+                    }`
+                  : 'No exams scheduled'
+              }
               icon={GraduationCap}
               tone="amber"
               onClick={() => navigate('/planner')}
@@ -189,17 +208,17 @@ export const Dashboard: React.FC = () => {
           <StaggerItem>
             <StatCard
               title="Overall Attendance"
-              value={`${overall.percentage}%`}
-              animatedNumber={overall.percentage}
-              animatedDecimals={1}
+              value={`${summary.overallAttendance.percentage.toFixed(2)}%`}
+              animatedNumber={summary.overallAttendance.percentage}
+              animatedDecimals={2}
               animatedSuffix="%"
-              subtitle={`${overall.totalAttended}/${overall.totalClasses} classes · ${overall.statusLabel}`}
+              subtitle={`${summary.overallAttendance.totalAttended}/${summary.overallAttendance.totalClasses} classes · ${subjects.length} subjects`}
               icon={PieChart}
               tone={
-                overall.status === 'healthy'
-                  ? 'green'
-                  : overall.status === 'approaching'
+                summary.criticalAttendanceSubjects.length > 0
                   ? 'amber'
+                  : summary.overallAttendance.status === 'healthy'
+                  ? 'green'
                   : 'red'
               }
               onClick={() => navigate('/attendance')}
@@ -210,7 +229,11 @@ export const Dashboard: React.FC = () => {
               title="Campus Events"
               value={events.length}
               animatedNumber={events.length}
-              subtitle={`${events.filter((e) => e.registered).length} registered · OrbitHack Dec 04`}
+              subtitle={
+                nextEvent
+                  ? `Next: ${nextEvent.title} (${formatDisplayDate(nextEvent.date)})`
+                  : 'No upcoming events'
+              }
               icon={CalendarDays}
               tone="orange"
               onClick={() => navigate('/events')}
@@ -219,7 +242,7 @@ export const Dashboard: React.FC = () => {
         </StaggerContainer>
       </section>
 
-      {/* ATTENDANCE SUMMARY + UPCOMING CLASSES */}
+      {/* ATTENDANCE SUMMARY + TODAY'S TIMETABLE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
         <section className="lg:col-span-7 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
@@ -228,7 +251,7 @@ export const Dashboard: React.FC = () => {
                 Attendance Summary
               </h2>
               <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                USN {user.usn} · Dashed threshold at {settings.attendanceThreshold}%
+                {subjects.length} enrolled subjects · Dashed threshold at {settings.attendanceThreshold}%
               </p>
             </div>
             <button
@@ -275,7 +298,7 @@ export const Dashboard: React.FC = () => {
                       unit="%"
                     />
                     <Tooltip
-                      formatter={(value) => [`${value ?? 0}%`, 'Attendance']}
+                      formatter={(value) => [`${Number(value ?? 0).toFixed(2)}%`, 'Attendance']}
                       contentStyle={{
                         backgroundColor: '#0B0D10',
                         borderColor: '#242933',
@@ -305,10 +328,10 @@ export const Dashboard: React.FC = () => {
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Upcoming Classes
+                Today&apos;s Timetable
               </h2>
               <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                Today (Friday) · {todayClasses.length} academic sessions
+                {summary.todayWeekday} · {summary.todayClasses.length} scheduled sessions
               </p>
             </div>
             <button
@@ -328,7 +351,7 @@ export const Dashboard: React.FC = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
               >
-                <SkeletonLoader rows={4} />
+                <SkeletonLoader rows={3} />
               </motion.div>
             ) : (
               <motion.div
@@ -338,7 +361,7 @@ export const Dashboard: React.FC = () => {
                 transition={{ duration: 0.28, ease: MOTION_EASE }}
                 className="space-y-3"
               >
-                {todayClasses.map((slot, index) => {
+                {summary.todayClasses.map((slot, index) => {
                   const isCurrent = index === 1;
                   return (
                     <div
@@ -351,23 +374,25 @@ export const Dashboard: React.FC = () => {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: slot.subjectColor }}
+                            aria-hidden="true"
+                          />
                           <span className="font-mono-tabular font-semibold text-[#171717] dark:text-[#F8F6F0]">
                             {slot.startTime}–{slot.endTime}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{slot.room}</span>
+                          <span>Room {slot.room}</span>
                           {isCurrent && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-semibold text-[#FF8A00]">Active</span>
+                              <span className="font-semibold text-[#FF8A00]">Current</span>
                             </>
                           )}
                         </div>
                         <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
                           {slot.courseCode} · {slot.courseName}
-                        </div>
-                        <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                          {slot.faculty} · {slot.type}
                         </div>
                       </div>
                     </div>
@@ -384,7 +409,7 @@ export const Dashboard: React.FC = () => {
         <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-              Pending Assignments
+              Upcoming Assignments
             </h2>
             <button
               type="button"
@@ -396,7 +421,7 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
-            {assignments.slice(0, 4).map((asg) => (
+            {assignments.map((asg) => (
               <div
                 key={asg.id}
                 className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
@@ -434,7 +459,7 @@ export const Dashboard: React.FC = () => {
                       {asg.title}
                     </p>
                     <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                      {asg.courseCode} · Due {asg.dueDate}
+                      {asg.courseCode} · Due {formatDisplayDate(asg.dueDate)} · {asg.sourceDoc}
                     </p>
                   </div>
                 </div>
@@ -444,6 +469,8 @@ export const Dashboard: React.FC = () => {
                       ? 'success'
                       : asg.status === 'overdue'
                       ? 'danger'
+                      : asg.status === 'in_progress'
+                      ? 'info'
                       : 'warning'
                   }
                   label={
@@ -451,6 +478,8 @@ export const Dashboard: React.FC = () => {
                       ? 'Completed'
                       : asg.status === 'overdue'
                       ? 'Overdue'
+                      : asg.status === 'in_progress'
+                      ? 'In Progress'
                       : 'Pending'
                   }
                 />
@@ -463,35 +492,47 @@ export const Dashboard: React.FC = () => {
           <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center justify-between gap-4 mb-4">
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Upcoming Exams &amp; Deadlines
+                Upcoming Examinations
               </h2>
-              <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">Odd Sem 2026</span>
+              <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">
+                {user.semester}
+              </span>
             </div>
 
             <div className="space-y-3">
-              {examinations.slice(0, 3).map((exm, idx) => (
+              {summary.upcomingExams.slice(0, 3).map((exm) => (
                 <div
                   key={exm.id}
-                  className={`flex items-center justify-between gap-4 p-3.5 rounded-lg border transition-colors ${
-                    idx === 0
-                      ? 'bg-[#FFFBF5] dark:bg-[#1A1612] border-[#FF8A00]/45'
+                  className={`flex items-start justify-between gap-4 p-3.5 rounded-lg border transition-colors ${
+                    exm.conflict
+                      ? 'bg-[#FFFBF5] dark:bg-[#1A1612] border-[#FF8A00]/55'
                       : 'bg-[#F8F6F0] dark:bg-[#111318] border-[#E6E2D8] dark:border-[#242933]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
-                      {exm.courseCode} · {exm.courseName}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: exm.subjectColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
+                        {exm.courseCode} · {exm.courseName}
+                      </span>
                     </div>
-                    <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                      {exm.date} · {exm.venue}
+                    <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+                      {formatDisplayDate(exm.date)} · {exm.syllabus}
                     </div>
+                    {exm.conflict && (
+                      <div className="text-[11px] font-medium text-[#E94F4F] mt-1">
+                        Notice conflict: {exm.conflict.officialDoc} (10 Dec) vs{' '}
+                        {exm.conflict.revisedDoc} (12 Dec · newer)
+                      </div>
+                    )}
                   </div>
                   <div className="text-right shrink-0">
                     <div className="font-mono-tabular text-sm font-semibold text-[#FF8A00]">
                       {exm.daysRemaining}d
-                    </div>
-                    <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                      Seat {exm.seatNumber}
                     </div>
                   </div>
                 </div>
@@ -502,19 +543,19 @@ export const Dashboard: React.FC = () => {
           <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center justify-between gap-4 mb-2">
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Study Progress
+                Study &amp; Reminder Progress
               </h2>
               <span className="font-mono-tabular text-sm font-semibold text-[#2E9B6B]">
-                {studyCompletionPct}%
+                {summary.studyCompletionPct}%
               </span>
             </div>
             <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-3.5">
-              {completedStudyTasks} of {studyTasks.length} scheduled study blocks completed
+              {summary.completedStudyTasks} of {summary.totalStudyTasks} scheduled study reminders completed
             </p>
             <div className="w-full h-2.5 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${studyCompletionPct}%` }}
+                animate={{ width: `${summary.studyCompletionPct}%` }}
                 transition={{ duration: 0.6, ease: MOTION_EASE }}
                 className="h-full bg-[#2E9B6B]"
               />
@@ -523,12 +564,12 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* RECENT NOTIFICATIONS + RELEVANT CAMPUS EVENTS */}
+      {/* UNREAD NOTIFICATIONS + UPCOMING CAMPUS EVENTS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-              Recent Notifications
+              Campus Alerts ({unreadCount} unread)
             </h2>
             <button
               type="button"
@@ -539,7 +580,7 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
           <div className="space-y-3">
-            {notifications.slice(0, 3).map((ntf) => (
+            {notifications.map((ntf) => (
               <button
                 key={ntf.id}
                 type="button"
@@ -571,7 +612,7 @@ export const Dashboard: React.FC = () => {
         <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-              Relevant Campus Events
+              Upcoming Campus Events
             </h2>
             <button
               type="button"
@@ -595,7 +636,7 @@ export const Dashboard: React.FC = () => {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                    {evt.category} · {evt.date}
+                    {evt.category} · {formatDisplayDate(evt.date)}
                   </div>
                   <h3 className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate mt-0.5">
                     {evt.title}
@@ -604,13 +645,9 @@ export const Dashboard: React.FC = () => {
                     {evt.venue}
                   </div>
                 </div>
-                <span
-                  className={`text-xs font-semibold shrink-0 ${
-                    evt.registered ? 'text-[#2E9B6B]' : 'text-[#FF8A00]'
-                  }`}
-                >
-                  {evt.registered ? 'Registered' : `${evt.seatsLeft} seats`}
-                </span>
+                {evt.registered && (
+                  <span className="text-xs font-semibold text-[#2E9B6B] shrink-0">Registered</span>
+                )}
               </div>
             ))}
           </div>

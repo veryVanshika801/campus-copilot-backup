@@ -17,25 +17,19 @@ import { OrbitLoader } from '../components/OrbitLoader';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState, SearchBar, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
+import { DBMS_EXAM_NOTICE_CONFLICT } from '../data/mockData';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { documentService } from '../services/documentService';
 import { DocumentCategory } from '../types';
 
-const CATEGORIES: Array<'All' | DocumentCategory> = [
-  'All',
-  'Examination Notices',
-  'Attendance Policies',
-  'Assignment Notices',
-  'Academic Regulations',
-  'Campus Event Notices',
-];
+const CATEGORIES: Array<'All' | DocumentCategory> = ['All', 'Policy', 'Notice', 'Event'];
 
 export const Documents: React.FC = () => {
   const navigate = useNavigate();
   const { user, documents, documentInsights, addDocument, addToast } = useApp();
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | DocumentCategory>('All');
-  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('Examination Notices');
+  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('Notice');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDocId, setSelectedDocId] = useState<string>(documents[0]?.id || '');
   const [isDragging, setIsDragging] = useState(false);
@@ -51,7 +45,7 @@ export const Documents: React.FC = () => {
         !q ||
         doc.title.toLowerCase().includes(q) ||
         doc.fileName.toLowerCase().includes(q) ||
-        doc.summary.toLowerCase().includes(q);
+        doc.datasetSummary.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
   }, [documents, selectedCategory, searchQuery]);
@@ -93,7 +87,7 @@ export const Documents: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Document Intelligence"
-        subtitle={`Indexed circulars for USN ${user.usn} · Upload PDFs, inspect extracted dates, and review schedule conflicts`}
+        subtitle={`Indexed circulars for ${user.name} (USN ${user.usn}) · Review ${documents.length} PDF records, chunk counts, and DBMS exam notice conflicts`}
       />
 
       {/* UPLOAD & DOCUMENT INTELLIGENCE TOP ROW */}
@@ -113,7 +107,7 @@ export const Documents: React.FC = () => {
                 htmlFor="upload-category"
                 className="block text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] mb-1.5"
               >
-                Document category
+                Document type
               </label>
               <select
                 id="upload-category"
@@ -166,7 +160,7 @@ export const Documents: React.FC = () => {
                     exit={{ opacity: 0 }}
                     className="py-4 space-y-3 flex flex-col items-center"
                   >
-                    <OrbitLoader size="md" label="Extracting dates and clauses..." />
+                    <OrbitLoader size="md" label="Indexing PDF metadata..." />
                     <div className="w-48 h-1.5 rounded-full bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
                       <motion.div
                         initial={{ width: '10%' }}
@@ -188,7 +182,7 @@ export const Documents: React.FC = () => {
                       <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <p className="text-sm font-semibold text-[#2E9B6B]">
-                      Circular Indexed Successfully
+                      Circular Added to Preview Library
                     </p>
                   </motion.div>
                 ) : (
@@ -205,7 +199,7 @@ export const Documents: React.FC = () => {
                       Drag and drop a PDF notice here
                     </p>
                     <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
-                      Exam schedules, attendance circulars, or assignment rubrics
+                      Full PDF extraction and ChromaDB indexing run on the Flask backend
                     </p>
                     <PrimaryButton
                       type="button"
@@ -231,7 +225,7 @@ export const Documents: React.FC = () => {
               </h2>
             </div>
             <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">
-              Extracted from {documents.length} circulars
+              Grounded across {documents.length} dataset PDFs
             </span>
           </div>
 
@@ -286,6 +280,28 @@ export const Documents: React.FC = () => {
         </section>
       </div>
 
+      {/* DBMS EXAM NOTICE CONFLICT BANNER */}
+      <section className="rounded-xl border border-[#E94F4F]/45 bg-[#E94F4F]/6 p-5 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E94F4F]">
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Conflicting Examination Notices Detected · {DBMS_EXAM_NOTICE_CONFLICT.courseCode} {DBMS_EXAM_NOTICE_CONFLICT.courseName}</span>
+            </div>
+            <p className="text-sm text-[#171717] dark:text-[#F8F6F0]">
+              <span className="font-mono font-semibold">{DBMS_EXAM_NOTICE_CONFLICT.officialDoc}</span> lists{' '}
+              <strong>10 December 2026</strong>, whereas the newer{' '}
+              <span className="font-mono font-semibold">{DBMS_EXAM_NOTICE_CONFLICT.revisedDoc}</span> lists{' '}
+              <strong>12 December 2026</strong>. Both notices are preserved below; please verify the latest official schedule.
+            </p>
+          </div>
+          <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
+            <span>Ask Assistant About Conflict</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </PrimaryButton>
+        </div>
+      </section>
+
       {/* FILTER BAR + SEARCH */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -317,13 +333,13 @@ export const Documents: React.FC = () => {
         />
       </div>
 
-      {/* DOCUMENT LIST + PDF PREVIEW PANEL */}
+      {/* DOCUMENT LIST + METADATA PREVIEW PANEL */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-6 space-y-3">
           {filteredDocs.length === 0 ? (
             <EmptyState
               title="No matching documents"
-              description="Try clearing your search query or switching document categories."
+              description="Try clearing your search query or switching document types."
               action={
                 <PrimaryButton
                   size="sm"
@@ -375,7 +391,7 @@ export const Documents: React.FC = () => {
                     <span className="font-mono-tabular">{doc.uploadDate}</span>
                     <span aria-hidden="true">·</span>
                     <span>
-                      {doc.pageCount} pages ({doc.sizeLabel})
+                      {doc.pageCount} {doc.pageCount === 1 ? 'page' : 'pages'} · {doc.chunkCount} chunks
                     </span>
                   </div>
                 </motion.button>
@@ -384,7 +400,7 @@ export const Documents: React.FC = () => {
           )}
         </section>
 
-        {/* PDF Preview Panel */}
+        {/* PDF Metadata & Dataset Facts Preview Panel */}
         <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <AnimatePresence mode="wait">
             {activeDoc ? (
@@ -397,29 +413,46 @@ export const Documents: React.FC = () => {
               >
                 <div className="pb-4 mb-5 border-b border-[#E6E2D8] dark:border-[#242933]">
                   <div className="text-xs font-semibold text-[#FF8A00] mb-1">
-                    PDF Document Preview · {activeDoc.category}
+                    PDF Metadata &amp; Dataset Facts · {activeDoc.category}
                   </div>
                   <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                     {activeDoc.title}
                   </h2>
                   <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                    {activeDoc.fileName} · {activeDoc.pageCount} pages · {activeDoc.sizeLabel}
+                    {activeDoc.fileName} · {activeDoc.pageCount}{' '}
+                    {activeDoc.pageCount === 1 ? 'page' : 'pages'} · {activeDoc.chunkCount} chunks · uploaded{' '}
+                    {activeDoc.uploadDate}
                   </p>
                 </div>
 
+                {activeDoc.hasConflict && (
+                  <div className="rounded-lg border border-[#E94F4F]/45 bg-[#E94F4F]/8 p-4 mb-4 text-xs space-y-1.5">
+                    <div className="font-semibold text-[#E94F4F] flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>DBMS Exam Date Comparison</span>
+                    </div>
+                    <div className="text-[#171717] dark:text-[#F8F6F0]">
+                      • <strong>{DBMS_EXAM_NOTICE_CONFLICT.officialDoc}:</strong> 10 December 2026
+                    </div>
+                    <div className="text-[#171717] dark:text-[#F8F6F0]">
+                      • <strong>{DBMS_EXAM_NOTICE_CONFLICT.revisedDoc} (newer):</strong> 12 December 2026
+                    </div>
+                  </div>
+                )}
+
                 <div className="rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] p-5 mb-5">
                   <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
-                    Extracted Document Summary
+                    Dataset Record Summary
                   </div>
                   <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-4">
-                    {activeDoc.summary}
+                    {activeDoc.datasetSummary}
                   </p>
 
                   <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
-                    Key Indexed Clauses
+                    Verified Dataset &amp; Notice Links
                   </div>
                   <ul className="space-y-2.5">
-                    {activeDoc.keyClauses.map((clause, idx) => (
+                    {activeDoc.verifiedFacts.map((fact, idx) => (
                       <li
                         key={idx}
                         className="flex items-start gap-2.5 text-xs sm:text-sm text-[#171717] dark:text-[#F8F6F0]"
@@ -428,7 +461,7 @@ export const Documents: React.FC = () => {
                           className="w-4 h-4 text-[#2E9B6B] mt-0.5 shrink-0"
                           aria-hidden="true"
                         />
-                        <span className="leading-relaxed">{clause}</span>
+                        <span className="leading-relaxed">{fact}</span>
                       </li>
                     ))}
                   </ul>
@@ -437,7 +470,7 @@ export const Documents: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] inline-flex items-center gap-1.5">
                     <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Full PDF byte rendering activates with Flask storage</span>
+                    <span>PDF binary rendering activates once connected to Flask file storage</span>
                   </span>
                   <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
                     <span>Ask CampusOrbit About This PDF</span>
@@ -448,7 +481,7 @@ export const Documents: React.FC = () => {
             ) : (
               <EmptyState
                 title="Select a document"
-                description="Click any document from the list to inspect its extracted summary and key clauses."
+                description="Click any document from the list to inspect its metadata and dataset links."
               />
             )}
           </AnimatePresence>

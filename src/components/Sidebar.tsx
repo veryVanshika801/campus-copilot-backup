@@ -259,7 +259,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="px-4 py-3 border-b border-[#1F232C]">
             <div className="text-xs font-semibold text-white truncate">{user.name}</div>
             <div className="font-mono-tabular text-[11px] text-[#FF8A00] mt-0.5">
-              USN · {user.usn}
+              USN · {user.usn} ({user.username})
             </div>
           </div>
         )}

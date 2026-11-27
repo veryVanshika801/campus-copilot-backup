@@ -12,12 +12,9 @@ import { NotificationCategory } from '../types';
 
 const CATEGORIES: Array<'All' | NotificationCategory> = [
   'All',
-  'Conflict',
   'Attendance',
-  'Assignment',
-  'Examination',
-  'Event',
-  'Notice',
+  'Deadline',
+  'Conflict',
 ];
 
 export const Notifications: React.FC = () => {
@@ -39,7 +36,7 @@ export const Notifications: React.FC = () => {
     <DashboardLayout>
       <PageHeader
         title="Notification Center"
-        subtitle={`${unreadCount} unread alerts for USN ${user.usn} across assignments, exams, and attendance`}
+        subtitle={`${unreadCount} unread alerts for ${user.name} (USN ${user.usn}) across attendance, deadlines, and notice conflicts`}
         action={
           <SecondaryButton
             size="sm"

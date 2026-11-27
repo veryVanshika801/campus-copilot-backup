@@ -9,6 +9,7 @@ import {
   INITIAL_NOTIFICATIONS,
   INITIAL_STUDENT_PROFILE,
   INITIAL_STUDY_TASKS,
+  INITIAL_SUBJECTS,
   INITIAL_SUBJECT_GOALS,
   INITIAL_TIMETABLE,
 } from '../data/mockData';
@@ -22,13 +23,14 @@ import {
   NotificationItem,
   StudentProfile,
   StudyTask,
+  Subject,
   SubjectGoal,
   TimetableSlot,
   ToastMessage,
   UserSettings,
 } from '../types';
 
-const STORAGE_KEY = 'campus_copilot_demo_state_v1';
+const STORAGE_KEY = 'campusorbit_dataset_state_v2';
 
 const DEFAULT_SETTINGS: UserSettings = {
   theme: 'light',
@@ -38,7 +40,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   attendanceWarnings: true,
   examReminders: true,
   eventDigests: true,
-  attendanceThreshold: 75,
+  attendanceThreshold: INITIAL_STUDENT_PROFILE.attendanceThreshold,
 };
 
 interface PersistedState {
@@ -99,6 +101,7 @@ function loadInitialState(): PersistedState {
 interface AppContextValue {
   isAuthenticated: boolean;
   user: StudentProfile;
+  subjects: Subject[];
   settings: UserSettings;
   assignments: Assignment[];
   examinations: Examination[];
@@ -136,6 +139,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [initial] = useState<PersistedState>(() => loadInitialState());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initial.isAuthenticated);
   const [user, setUser] = useState<StudentProfile>(initial.user);
+  const [subjects] = useState<Subject[]>(INITIAL_SUBJECTS);
   const [settings, setSettings] = useState<UserSettings>(initial.settings);
   const [assignments, setAssignments] = useState<Assignment[]>(initial.assignments);
   const [examinations] = useState<Examination[]>(INITIAL_EXAMINATIONS);
@@ -208,7 +212,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addToast({
       type: 'success',
       title: `Welcome back, ${profile.name.split(' ')[0]}`,
-      description: 'Signed in to CampusOrbit Demo Workspace.',
+      description: `Signed in as ${profile.username} (USN ${profile.usn}).`,
     });
   };
 
@@ -281,11 +285,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setEvents((prev) =>
       prev.map((evt) => {
         if (evt.id !== id) return evt;
-        const nextReg = !evt.registered;
         return {
           ...evt,
-          registered: nextReg,
-          seatsLeft: nextReg ? Math.max(0, evt.seatsLeft - 1) : evt.seatsLeft + 1,
+          registered: !evt.registered,
         };
       })
     );
@@ -306,6 +308,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetDemoData = () => {
+    setUser(INITIAL_STUDENT_PROFILE);
     setAssignments(INITIAL_ASSIGNMENTS);
     setAttendance(INITIAL_ATTENDANCE);
     setDocuments(INITIAL_DOCUMENTS);
@@ -316,7 +319,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addToast({
       type: 'info',
       title: 'Demo workspace reset',
-      description: 'Sample academic records restored to default values.',
+      description: 'Canonical dataset records restored to default values.',
     });
   };
 
@@ -327,6 +330,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         isAuthenticated,
         user,
+        subjects,
         settings,
         assignments,
         examinations,

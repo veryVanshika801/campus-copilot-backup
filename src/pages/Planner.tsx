@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   CalendarClock,
   CheckCircle2,
@@ -16,10 +17,12 @@ import { EmptyState, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { StudyTask } from '../types';
+import { formatDisplayDate } from '../utils/datasetAdapter';
 
 export const Planner: React.FC = () => {
   const {
     user,
+    subjects,
     studyTasks,
     subjectGoals,
     examinations,
@@ -38,8 +41,8 @@ export const Planner: React.FC = () => {
   const [generatedPreview, setGeneratedPreview] = useState<StudyTask[] | null>(null);
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [newTaskCourse, setNewTaskCourse] = useState('CS501');
-  const [newTaskDay, setNewTaskDay] = useState('Saturday');
+  const [newTaskSubjectId, setNewTaskSubjectId] = useState<number>(subjects[0]?.id || 1);
+  const [newTaskDate, setNewTaskDate] = useState('2026-11-28');
 
   const filteredTasks = useMemo(() => {
     if (taskFilter === 'pending') return studyTasks.filter((t) => !t.completed);
@@ -56,81 +59,55 @@ export const Planner: React.FC = () => {
     await new Promise((r) => setTimeout(r, 550));
 
     const q = aiPrompt.toLowerCase();
-    const isOs = q.includes('os') || q.includes('operating');
-    const code = isOs ? 'CS502' : 'CS501';
-    const name = isOs ? 'Operating Systems' : 'Database Management Systems';
+    const matchedSubject =
+      subjects.find(
+        (s) => q.includes(s.code.toLowerCase()) || q.includes(s.name.toLowerCase())
+      ) ||
+      (q.includes('os') || q.includes('operating')
+        ? subjects.find((s) => s.code === 'CS502')
+        : q.includes('network')
+        ? subjects.find((s) => s.code === 'CS503')
+        : q.includes('software')
+        ? subjects.find((s) => s.code === 'CS504')
+        : q.includes('math')
+        ? subjects.find((s) => s.code === 'MA501')
+        : subjects[0]);
 
-    const blocks: StudyTask[] = isOs
-      ? [
-          {
-            id: `gen-${Date.now()}-1`,
-            title: 'CPU Scheduling & Banker’s Deadlock Numericals',
-            courseCode: 'CS502',
-            courseName: name,
-            day: 'Saturday',
-            timeSlot: '02:00 PM – 03:30 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'high',
-          },
-          {
-            id: `gen-${Date.now()}-2`,
-            title: 'Virtual Memory Page Replacement (LRU / Optimal) Drills',
-            courseCode: 'CS502',
-            courseName: name,
-            day: 'Sunday',
-            timeSlot: '10:30 AM – 12:00 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'high',
-          },
-          {
-            id: `gen-${Date.now()}-3`,
-            title: 'Inode Structure & Disk Scheduling Timed Practice',
-            courseCode: 'CS502',
-            courseName: name,
-            day: 'Tuesday',
-            timeSlot: '06:00 PM – 07:30 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'medium',
-          },
-        ]
-      : [
-          {
-            id: `gen-${Date.now()}-1`,
-            title: 'B+ Tree Insertion/Deletion & Cost Estimation Drills',
-            courseCode: code,
-            courseName: name,
-            day: 'Saturday',
-            timeSlot: '03:00 PM – 04:30 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'high',
-          },
-          {
-            id: `gen-${Date.now()}-2`,
-            title: 'BCNF / 4NF Lossless Join & Dependency Preservation Set',
-            courseCode: code,
-            courseName: name,
-            day: 'Sunday',
-            timeSlot: '11:00 AM – 12:30 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'high',
-          },
-          {
-            id: `gen-${Date.now()}-3`,
-            title: 'Strict 2PL, Conflict Serializability & ARIES Recovery Review',
-            courseCode: code,
-            courseName: name,
-            day: 'Monday',
-            timeSlot: '06:00 PM – 07:30 PM',
-            durationMinutes: 90,
-            completed: false,
-            priority: 'medium',
-          },
-        ];
+    const matchingExam = examinations.find((ex) => ex.subjectId === matchedSubject?.id);
+    const units = matchingExam?.syllabusUnits || [
+      'Core concepts',
+      'Problem practice',
+      'Past paper review',
+    ];
+
+    const sampleDates = ['2026-11-28', '2026-12-01', '2026-12-06'];
+    const sampleTimes = ['17:00', '18:30', '16:00'];
+
+    const blocks: StudyTask[] = [0, 1, 2].map((idx) => {
+      const unitA = units[idx] || units[0];
+      const unitB = units[idx + 2];
+      const topicTitle = unitB
+        ? `Revise ${unitA} & ${unitB}`
+        : `Complete revision & practice: ${unitA}`;
+      const dateStr = sampleDates[idx];
+      const timeStr = sampleTimes[idx];
+      return {
+        id: `gen-${Date.now()}-${idx + 1}`,
+        title: topicTitle,
+        subjectId: matchedSubject?.id,
+        courseCode: matchedSubject?.code || 'CS501',
+        courseName: matchedSubject?.name || 'Database Management Systems',
+        remindAt: `${dateStr}T${timeStr}:00`,
+        dateLabel: formatDisplayDate(dateStr),
+        timeLabel: timeStr,
+        completed: false,
+        priority: idx === 0 ? 'high' : 'medium',
+        relationLabel: matchingExam
+          ? `Prep for ${matchingExam.courseCode} exam (${formatDisplayDate(matchingExam.date)})`
+          : 'Exam preparation',
+        sourceType: 'exam-prep',
+      };
+    });
 
     setGeneratedPreview(blocks);
     setGeneratingPlan(false);
@@ -143,52 +120,49 @@ export const Planner: React.FC = () => {
     addToast({
       type: 'success',
       title: 'Study schedule added',
-      description: `${generatedPreview.length} study sessions added to your weekly planner.`,
+      description: `${generatedPreview.length} study sessions added to your planner.`,
     });
   };
 
   const handleAddCustomTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTaskTitle.trim()) return;
-    const courseNames: Record<string, string> = {
-      CS501: 'Database Management Systems',
-      CS502: 'Operating Systems',
-      CS503: 'Computer Networks',
-      CS504: 'Machine Learning Foundations',
-      CS505: 'Software Engineering',
-    };
+    const subject = subjects.find((s) => s.id === newTaskSubjectId) || subjects[0];
     addStudyTasks([
       {
         id: `tsk-${Date.now()}`,
         title: newTaskTitle.trim(),
-        courseCode: newTaskCourse,
-        courseName: courseNames[newTaskCourse] || 'Core Course',
-        day: newTaskDay,
-        timeSlot: '05:00 PM – 06:00 PM',
-        durationMinutes: 60,
+        subjectId: subject.id,
+        courseCode: subject.code,
+        courseName: subject.name,
+        remindAt: `${newTaskDate}T18:00:00`,
+        dateLabel: formatDisplayDate(newTaskDate),
+        timeLabel: '18:00',
         completed: false,
         priority: 'medium',
+        relationLabel: `Linked to ${subject.code}`,
+        sourceType: 'custom',
       },
     ]);
     setNewTaskTitle('');
-    addToast({ type: 'success', title: 'Study task added' });
+    addToast({ type: 'success', title: 'Study reminder added' });
   };
 
   return (
     <DashboardLayout>
       <PageHeader
-        title="Study Planner"
-        subtitle={`Study schedule & examination prep for USN ${user.usn}`}
+        title="Study Planner & Reminders"
+        subtitle={`Combined reminders, assignments, and examination countdown for ${user.name} (USN ${user.usn})`}
       />
 
       {/* AI STUDY PLAN GENERATOR */}
       <section className="rounded-2xl bg-[#0B0D10] text-white border border-[#242933] p-6 sm:p-8 mb-8">
         <div className="flex items-center gap-2 text-eyebrow text-[#F4B740] mb-2.5">
           <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
-          <span>AI Study Plan Generator (Sample Preview)</span>
+          <span>Study Plan Generator (Demo Dataset Mode)</span>
         </div>
         <h2 className="font-display text-2xl sm:text-[26px] font-semibold leading-tight mb-5">
-          Turn an upcoming exam into structured revision blocks
+          Turn an upcoming exam syllabus into structured revision reminders
         </h2>
 
         <form onSubmit={handleGeneratePlan} className="flex flex-col sm:flex-row gap-3">
@@ -197,7 +171,7 @@ export const Planner: React.FC = () => {
             value={aiPrompt}
             onChange={(e) => setAiPrompt(e.target.value)}
             aria-label="Study plan generation prompt"
-            placeholder="e.g., Generate a study plan for my upcoming DBMS examination."
+            placeholder="e.g., Generate a study plan for CS501 DBMS or CS502 OS."
             className="flex-1 min-h-[44px] px-4 py-2 rounded-lg border border-[#242933] bg-[#15181D] text-sm text-white placeholder:text-white/50 focus:border-[#FF8A00] focus:shadow-[0_0_0_3px_rgba(255,138,0,0.16)] focus:outline-none transition-all duration-150"
           />
           <PrimaryButton type="submit" size="lg" loading={generatingPlan}>
@@ -213,7 +187,7 @@ export const Planner: React.FC = () => {
               exit={{ opacity: 0 }}
               className="mt-4"
             >
-              <OrbitLoader size="sm" label="Analyzing syllabus units and timetable gaps..." />
+              <OrbitLoader size="sm" label="Building revision plan from canonical syllabus..." />
             </motion.div>
           )}
         </AnimatePresence>
@@ -229,7 +203,7 @@ export const Planner: React.FC = () => {
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <span className="text-xs font-semibold text-[#F4B740]">
-                  Generated 3-Session Revision Schedule
+                  Generated 3-Session Syllabus Revision Schedule
                 </span>
                 <div className="flex items-center gap-2">
                   <SecondaryButton
@@ -254,11 +228,11 @@ export const Planner: React.FC = () => {
                     className="rounded-lg border border-[#242933] bg-[#15181D] p-4"
                   >
                     <div className="text-xs text-[#FF8A00] font-semibold mb-1">
-                      {blk.day} · {blk.timeSlot}
+                      {blk.dateLabel} · {blk.timeLabel}
                     </div>
                     <div className="text-sm font-semibold text-white mb-1">{blk.title}</div>
                     <div className="text-xs text-white/65">
-                      {blk.courseCode} · {blk.durationMinutes} mins
+                      {blk.courseCode} · {blk.relationLabel}
                     </div>
                   </motion.div>
                 ))}
@@ -274,10 +248,10 @@ export const Planner: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Weekly Study Schedule
+                Study Reminders &amp; Prep Tasks
               </h2>
               <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                {completedCount} of {studyTasks.length} study blocks completed
+                {completedCount} of {studyTasks.length} reminders completed
               </p>
             </div>
 
@@ -315,33 +289,29 @@ export const Planner: React.FC = () => {
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
-              placeholder="Add a study task..."
+              placeholder="Add a reminder or study task..."
               aria-label="New study task title"
               className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-sm text-[#171717] dark:text-white placeholder:text-[#6B7280] focus:border-[#FF8A00] focus:outline-none"
             />
             <select
-              value={newTaskCourse}
-              onChange={(e) => setNewTaskCourse(e.target.value)}
-              aria-label="Course code"
+              value={newTaskSubjectId}
+              onChange={(e) => setNewTaskSubjectId(Number(e.target.value))}
+              aria-label="Subject code"
               className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-xs font-medium text-[#171717] dark:text-white"
             >
-              <option value="CS501">CS501</option>
-              <option value="CS502">CS502</option>
-              <option value="CS503">CS503</option>
-              <option value="CS504">CS504</option>
-              <option value="CS505">CS505</option>
+              {subjects.map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  {sub.code}
+                </option>
+              ))}
             </select>
-            <select
-              value={newTaskDay}
-              onChange={(e) => setNewTaskDay(e.target.value)}
-              aria-label="Day of study task"
+            <input
+              type="date"
+              value={newTaskDate}
+              onChange={(e) => setNewTaskDate(e.target.value)}
+              aria-label="Reminder date"
               className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-xs font-medium text-[#171717] dark:text-white"
-            >
-              <option value="Today">Today</option>
-              <option value="Saturday">Saturday</option>
-              <option value="Sunday">Sunday</option>
-              <option value="Monday">Monday</option>
-            </select>
+            />
             <PrimaryButton type="submit" size="sm">
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Add</span>
@@ -350,8 +320,8 @@ export const Planner: React.FC = () => {
 
           {filteredTasks.length === 0 ? (
             <EmptyState
-              title="No tasks in this view"
-              description="Switch tabs or add a new study session above."
+              title="No reminders in this view"
+              description="Switch tabs or add a new study reminder above."
             />
           ) : (
             <div className="space-y-3">
@@ -401,15 +371,28 @@ export const Planner: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                           <span className="font-semibold text-[#FF8A00]">{task.courseCode}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{task.day}</span>
+                          <span>{task.dateLabel}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono-tabular">{task.timeSlot}</span>
+                          <span className="font-mono-tabular">{task.timeLabel}</span>
+                          {task.relationLabel && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{task.relationLabel}</span>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono-tabular text-xs text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
-                      {task.durationMinutes}m
-                    </span>
+                    <StatusText
+                      tone={
+                        task.completed
+                          ? 'success'
+                          : task.priority === 'high'
+                          ? 'danger'
+                          : 'warning'
+                      }
+                      label={task.completed ? 'Done' : task.priority}
+                    />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -422,31 +405,50 @@ export const Planner: React.FC = () => {
             <div className="flex items-center gap-2 mb-4">
               <CalendarClock className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Examination Countdown
+                Examination Countdown ({examinations.length})
               </h2>
             </div>
 
             <div className="space-y-3">
-              {examinations.map((exm, idx) => (
+              {examinations.map((exm) => (
                 <div
                   key={exm.id}
                   className={`p-3.5 rounded-lg border ${
-                    idx === 0
-                      ? 'border-[#FF8A00]/45 bg-[#FFFBF5] dark:bg-[#1A1612]'
+                    exm.conflict
+                      ? 'border-[#E94F4F]/45 bg-[#E94F4F]/5'
                       : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
-                      {exm.courseCode} · {exm.courseName}
+                    <span className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] flex items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: exm.subjectColor }}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {exm.courseCode} · {exm.courseName}
+                      </span>
                     </span>
                     <span className="font-mono-tabular text-xs font-semibold text-[#FF8A00] shrink-0">
                       {exm.daysRemaining} days
                     </span>
                   </div>
                   <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-                    {exm.date} · {exm.time}
+                    Exam date: <span className="font-mono-tabular">{formatDisplayDate(exm.date)}</span>
                   </div>
+                  <div className="text-xs text-[#3F3F46] dark:text-[#D1D5DB] mt-1">
+                    Syllabus: {exm.syllabus}
+                  </div>
+                  {exm.conflict && (
+                    <div className="mt-2 pt-2 border-t border-[#E94F4F]/25 flex items-start gap-1.5 text-[11px] text-[#E94F4F] font-medium">
+                      <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Notice conflict: {exm.conflict.officialDoc} lists 10 Dec 2026 vs newer{' '}
+                        {exm.conflict.revisedDoc} (12 Dec 2026). Verify official schedule.
+                      </span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -456,33 +458,36 @@ export const Planner: React.FC = () => {
             <div className="flex items-center gap-2 mb-4">
               <BookOpen className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
               <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-                Subject-Wise Study Goals
+                Subject Syllabus Coverage
               </h2>
             </div>
             <div className="space-y-4">
-              {subjectGoals.map((goal) => {
-                const pct = Math.min(100, Math.round((goal.completedHours / goal.targetHours) * 100));
-                return (
-                  <div key={goal.id}>
-                    <div className="flex items-center justify-between gap-3 text-xs mb-1.5">
-                      <span className="font-semibold text-[#171717] dark:text-[#F8F6F0]">
+              {subjectGoals.map((goal) => (
+                <div
+                  key={goal.id}
+                  className="p-3 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0]/60 dark:bg-[#111318]"
+                >
+                  <div className="flex items-center justify-between gap-3 text-xs mb-1">
+                    <span className="font-semibold text-[#171717] dark:text-[#F8F6F0] flex items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: goal.subjectColor }}
+                        aria-hidden="true"
+                      />
+                      <span>
                         {goal.courseCode} · {goal.courseName}
                       </span>
-                      <span className="font-mono-tabular text-[#6B7280] dark:text-[#9CA3AF]">
-                        {goal.completedHours} / {goal.targetHours} hrs
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.55, ease: MOTION_EASE }}
-                        className="h-full bg-[#FF8A00]"
-                      />
-                    </div>
+                    </span>
+                    <span className="font-mono-tabular text-[#FF8A00] shrink-0">
+                      {goal.daysRemaining}d to exam
+                    </span>
                   </div>
-                );
-              })}
+                  <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                    {goal.syllabusUnits.length} syllabus topics · {goal.pendingAssignmentsCount}{' '}
+                    active assignment{goal.pendingAssignmentsCount === 1 ? '' : 's'}
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         </div>
@@ -493,7 +498,7 @@ export const Planner: React.FC = () => {
         <div className="flex items-center gap-2 mb-4">
           <Clock className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
           <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
-            Assignment Deadlines
+            Assignment Deadlines ({assignments.length})
           </h2>
         </div>
         <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
@@ -528,14 +533,14 @@ export const Planner: React.FC = () => {
                     {asg.title}
                   </h3>
                   <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                    {asg.courseCode} · {asg.courseName} · {asg.description}
+                    {asg.courseCode} · {asg.courseName} · Source: {asg.sourceDoc}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 pl-8 sm:pl-0 shrink-0">
                 <span className="font-mono-tabular text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                  Due {asg.dueDate}
+                  Due {formatDisplayDate(asg.dueDate)}
                 </span>
                 <StatusText
                   tone={
@@ -543,6 +548,8 @@ export const Planner: React.FC = () => {
                       ? 'success'
                       : asg.status === 'overdue'
                       ? 'danger'
+                      : asg.status === 'in_progress'
+                      ? 'info'
                       : 'warning'
                   }
                   label={
@@ -550,6 +557,8 @@ export const Planner: React.FC = () => {
                       ? 'Completed'
                       : asg.status === 'overdue'
                       ? 'Overdue'
+                      : asg.status === 'in_progress'
+                      ? 'In Progress'
                       : 'Pending'
                   }
                 />

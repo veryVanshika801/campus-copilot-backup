@@ -10,11 +10,11 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { authService } from '../services/authService';
 
 const DEPARTMENTS = [
-  'Computer Science & Engineering',
+  'Computer Science',
   'Electronics & Communication',
   'Electrical Engineering',
   'Mechanical Engineering',
-  'Data Science & AI',
+  'Information Science',
 ];
 
 const SEMESTERS = [
@@ -114,7 +114,7 @@ export const Signup: React.FC = () => {
             variant="darkGlass"
             label="Full name"
             type="text"
-            placeholder="Aarav Sharma"
+            placeholder="Riya Sharma"
             value={name}
             onChange={(e) => setName(e.target.value)}
             error={errors.name}

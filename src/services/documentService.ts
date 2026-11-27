@@ -1,4 +1,4 @@
-import { INITIAL_DOCUMENTS, INITIAL_DOCUMENT_INSIGHTS } from '../data/mockData';
+import { DEMO_REFERENCE_DATE, INITIAL_DOCUMENTS, INITIAL_DOCUMENT_INSIGHTS } from '../data/mockData';
 import { CampusDocument, DocumentCategory, DocumentInsight } from '../types';
 import { API_CONFIG, apiRequest } from './api';
 
@@ -27,24 +27,24 @@ export const documentService = {
         body: formData,
       },
       async () => {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-        const sizeKb = Math.max(120, Math.round(file.size / 1024));
-        const sizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        const sizeKb = Math.max(80, Math.round(file.size / 1024));
         const cleanTitle = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
 
         return {
           id: `doc-${Date.now()}`,
-          title: cleanTitle || 'Uploaded Campus Notice',
+          recordId: Date.now(),
+          title: cleanTitle || 'Uploaded Campus PDF',
           fileName: file.name,
-          uploadDate: '2026-11-27',
+          uploadDate: DEMO_REFERENCE_DATE,
           category,
           status: 'Indexed',
-          pageCount: Math.max(2, Math.min(18, Math.round(sizeKb / 180) + 2)),
-          sizeLabel,
-          summary: `Mock document ingestion completed for "${file.name}". Ready for vector indexing via ChromaDB when connected to the Python Flask backend.`,
-          keyClauses: [
-            `Classified under ${category} via frontend demo document pipeline.`,
-            'Date entities, deadline clauses, and room references extracted for preview.',
+          pageCount: Math.max(1, Math.min(12, Math.round(sizeKb / 180) + 1)),
+          chunkCount: Math.max(1, Math.min(16, Math.round(sizeKb / 90) + 2)),
+          datasetSummary: `Local preview entry created for "${file.name}". Server-side PDF parsing and ChromaDB chunk indexing activate once connected to the Python Flask backend.`,
+          verifiedFacts: [
+            `Document type: ${category}`,
+            'Awaiting Flask + ChromaDB ingestion for full-text search citations.',
           ],
         };
       }

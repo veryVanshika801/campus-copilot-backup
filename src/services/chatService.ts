@@ -1,211 +1,405 @@
-import { AgentActivityStep, ChatMessage, SourceCitation } from '../types';
+import {
+  DBMS_EXAM_NOTICE_CONFLICT,
+  INITIAL_ASSIGNMENTS,
+  INITIAL_ATTENDANCE,
+  INITIAL_CHAT_THREADS,
+  INITIAL_EVENTS,
+  INITIAL_EXAMINATIONS,
+  INITIAL_STUDENT_PROFILE,
+  INITIAL_STUDY_TASKS,
+  INITIAL_TIMETABLE,
+} from '../data/mockData';
+import {
+  AgentActivityStep,
+  ChatMessage,
+  ChatThread,
+  SourceCitation,
+  Weekday,
+} from '../types';
+import { evaluateOverallAttendance, evaluateSubjectAttendance } from '../utils/attendance';
+import { formatDisplayDate } from '../utils/datasetAdapter';
 import { API_CONFIG, apiRequest } from './api';
 
 export interface ChatResponsePayload {
   content: string;
+  agent: string;
   citations: SourceCitation[];
   agentTrace: AgentActivityStep[];
 }
 
-function buildMockCopilotReply(query: string, attachedFile?: string): ChatResponsePayload {
+function buildDatasetDemoReply(query: string, attachedFile?: string): ChatResponsePayload {
   const q = query.toLowerCase();
+  const threshold = INITIAL_STUDENT_PROFILE.attendanceThreshold;
 
-  if (q.includes('attendance') && (q.includes('policy') || q.includes('condonation') || q.includes('rule'))) {
+  // 1. Conflicting DBMS Exam Date / Exam Notice Conflict
+  if (
+    (q.includes('dbms') && (q.includes('exam') || q.includes('date') || q.includes('when') || q.includes('conflict') || q.includes('notice'))) ||
+    q.includes('conflict') ||
+    q.includes('revised')
+  ) {
+    const dbmsExam = INITIAL_EXAMINATIONS.find((e) => e.courseCode === 'CS501');
     return {
-      content: `### College Attendance & Condonation Policy
+      agent: 'exams',
+      content: `### DBMS Examination Date — Conflicting Notices Found (Demo Dataset Mode)
 
-Per **Academic_Attendance_Regulations_v4.pdf**, every student must satisfy course-level attendance thresholds before sitting end-semester examinations:
+Two examination notices in your document library list different dates for **CS501 Database Management Systems**:
 
-- **Mandatory Threshold:** **75.0%** minimum attendance in each registered theory and laboratory course.
-- **Medical Condonation (65.0% – 74.9%):** Up to **10%** relaxation is permitted with Chief Medical Officer verification submitted within **5 working days**.
-- **Academic Duty Leave:** Approved technical events and national hackathons (such as OrbitHack 2026) grant on-duty attendance credit.`,
+| Notice Document | Document Type | Stated DBMS Exam Date | Status |
+| :--- | :--- | :--- | :--- |
+| **${DBMS_EXAM_NOTICE_CONFLICT.officialDoc}** | Official Notice (${DBMS_EXAM_NOTICE_CONFLICT.officialPages} pages) | **10 December 2026** | Original official notice (matches \`exams.json\`) |
+| **${DBMS_EXAM_NOTICE_CONFLICT.revisedDoc}** | Revised Notice (${DBMS_EXAM_NOTICE_CONFLICT.revisedPages} page) | **12 December 2026** | **Newer revised notice** |
+
+- **What Changed:** The original official notice (\`${DBMS_EXAM_NOTICE_CONFLICT.officialDoc}\`) lists **10 December 2026**, while the newer revised notice (\`${DBMS_EXAM_NOTICE_CONFLICT.revisedDoc}\`) lists **12 December 2026**.
+- **Syllabus Covered:** ${dbmsExam?.syllabus || 'ER model; relational algebra; SQL; normalization; transactions'}.
+- **Recommendation:** Because **${DBMS_EXAM_NOTICE_CONFLICT.revisedDoc}** is newer, please **verify the latest official schedule** with your Examination Cell / Department before finalizing your exam plan.
+
+> *Demo Dataset Mode: Generated from canonical dataset metadata and notice-conflict records until the Flask + Groq + ChromaDB backend is connected.*`,
       citations: [
         {
-          id: `cit-${Date.now()}-1`,
-          documentTitle: 'Academic_Attendance_Regulations_v4.pdf',
-          section: 'Clause 4.2 · Condonation & Duty Leave',
-          page: 4,
-          excerpt: 'Minimum 75% attendance required per course; up to 10% medical condonation requires CMO endorsement within 5 working days.',
+          id: `cit-${Date.now()}-official`,
+          documentTitle: DBMS_EXAM_NOTICE_CONFLICT.officialDoc,
+          section: 'Original Official Schedule',
+          page: 1,
+          excerpt: 'CS501 Database Management Systems examination listed on 10 December 2026 (matches structured exams.json entry 2026-12-10).',
+        },
+        {
+          id: `cit-${Date.now()}-revised`,
+          documentTitle: DBMS_EXAM_NOTICE_CONFLICT.revisedDoc,
+          section: 'Newer Revised Schedule',
+          page: 1,
+          excerpt: 'Revised notice lists CS501 Database Management Systems examination on 12 December 2026. Verify the latest official schedule.',
         },
       ],
       agentTrace: [
-        { step: 'Query Received', detail: `Analyzed prompt (${query.length} chars)`, status: 'done' },
-        { step: 'Intent Identified', detail: 'University regulation & policy retrieval', status: 'done' },
-        { step: 'Agent Selected', detail: 'Academic Policy RAG Agent (Demo Mode)', status: 'done' },
-        { step: 'Documents Retrieved', detail: 'Matched Clause 4.2 in Academic_Attendance_Regulations_v4.pdf', status: 'done' },
-        { step: 'Response Generated', detail: 'Compiled structured summary with citation', status: 'done' },
+        { step: 'Query Received', detail: 'Parsed DBMS exam date & notice conflict query', status: 'done' },
+        { step: 'Intent Identified', detail: 'Examination schedule verification & conflict check', status: 'done' },
+        { step: 'Agent Selected', detail: 'exams (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Matched Exam_Timetable_Official.pdf (10 Dec) & Exam_Timetable_Revised.pdf (12 Dec)', status: 'done' },
+        { step: 'Response Generated', detail: 'Preserved both dates without overwriting and flagged newer notice', status: 'done' },
       ],
     };
   }
 
-  if (q.includes('attendance') || q.includes('percentage')) {
+  // 2. Minimum Attendance Requirement / Attendance Policy
+  if (
+    q.includes('minimum attendance') ||
+    (q.includes('attendance') && (q.includes('policy') || q.includes('require') || q.includes('rule')))
+  ) {
     return {
-      content: `### Current Attendance Breakdown (Semester 5)
+      agent: 'academics',
+      content: `### Minimum Attendance Requirement
 
-Your aggregate attendance across all five core subjects is **81.0% (145 / 179 classes)**, which keeps your overall standing healthy—though **CS502 Operating Systems** requires immediate attention.
+The minimum attendance requirement is **${threshold}%** per subject.
 
-| Course | Subject | Attended / Total | Percentage | Standing |
-| :--- | :--- | :--- | :--- | :--- |
-| **CS501** | Database Management Systems | 34 / 40 | 85.0% | Healthy (+5 safe skips) |
-| **CS502** | Operating Systems | 27 / 38 | 71.1% | Below 75% (Need 6 classes) |
-| **CS503** | Computer Networks | 29 / 37 | 78.4% | Near Threshold (+1 safe skip) |
-| **CS504** | Machine Learning Foundations | 31 / 34 | 91.2% | Healthy (+7 safe skips) |
-| **CS505** | Software Engineering | 24 / 30 | 80.0% | Healthy (+2 safe skips) |
+- **Source Document:** \`Attendance_Policy.pdf\` (Page 1)
+- **Your Current Risk Subject:** **CS501 Database Management Systems** is at **73.47% (72 / 98)**, which is below the required **${threshold}%** threshold.
 
-#### Recommended Action
-Prioritize attending your next **6 consecutive Operating Systems sessions** to cross the 75.0% examination eligibility bar.`,
+> *Demo Dataset Mode: Backed by canonical dataset records and \`Attendance_Policy.pdf\` metadata.*`,
       citations: [
         {
-          id: `cit-${Date.now()}-2`,
-          documentTitle: 'Academic_Attendance_Regulations_v4.pdf',
-          section: 'Section 2.0 · Per-Subject Thresholds',
-          page: 2,
-          excerpt: 'Eligibility is computed independently for each course code; aggregate average does not override a single-course shortfall.',
+          id: `cit-${Date.now()}-policy`,
+          documentTitle: 'Attendance_Policy.pdf',
+          section: 'Attendance Eligibility Rule',
+          page: 1,
+          excerpt: 'The minimum attendance requirement is 75%.',
+        },
+      ],
+      agentTrace: [
+        { step: 'Query Received', detail: 'Evaluated attendance policy query', status: 'done' },
+        { step: 'Intent Identified', detail: 'Policy threshold retrieval', status: 'done' },
+        { step: 'Agent Selected', detail: 'academics (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Matched Attendance_Policy.pdf (Page 1)', status: 'done' },
+        { step: 'Response Generated', detail: 'Returned verified 75% threshold with page citation', status: 'done' },
+      ],
+    };
+  }
+
+  // 3. Attendance Breakdown & DBMS Warning
+  if (q.includes('attendance') || q.includes('percentage') || q.includes('skip') || q.includes('dbms')) {
+    const overall = evaluateOverallAttendance(INITIAL_ATTENDANCE, threshold);
+    const rows = INITIAL_ATTENDANCE.map((sub) => {
+      const m = evaluateSubjectAttendance(sub, threshold);
+      const standing =
+        m.classesNeeded > 0
+          ? `Below ${threshold}% — Need ${m.classesNeeded} consecutive classes`
+          : `${m.statusLabel} (${m.safeSkips} safe skips)`;
+      return `| **${sub.courseCode}** | ${sub.courseName} | ${sub.attended} / ${sub.total} | ${m.percentage.toFixed(2)}% | ${standing} |`;
+    }).join('\n');
+
+    return {
+      agent: 'attendance',
+      content: `### Attendance Standing · ${INITIAL_STUDENT_PROFILE.name} (${INITIAL_STUDENT_PROFILE.usn})
+
+Your overall attendance across all 5 subjects is **${overall.percentage.toFixed(2)}% (${overall.totalAttended} / ${overall.totalClasses} classes)**. Required threshold: **${threshold}%**.
+
+| Code | Subject | Attended / Total | Percentage | Standing |
+| :--- | :--- | :--- | :--- | :--- |
+${rows}
+
+#### DBMS Warning
+- **CS501 Database Management Systems** is at **73.47% (72 / 98)**, below the required **${threshold}%**.
+- Attend **6 consecutive classes** (78 / 104 = 75.00%) to satisfy the threshold.
+
+> *Demo Dataset Mode: Computed deterministically from \`attendance.json\` and \`subjects.json\`.*`,
+      citations: [
+        {
+          id: `cit-${Date.now()}-att`,
+          documentTitle: 'Attendance_Policy.pdf',
+          section: 'Minimum Attendance Threshold',
+          page: 1,
+          excerpt: 'The minimum attendance requirement is 75%.',
         },
       ],
       agentTrace: [
         { step: 'Query Received', detail: 'Evaluated student attendance ledger request', status: 'done' },
-        { step: 'Intent Identified', detail: 'Quantitative attendance & threshold calculation', status: 'done' },
-        { step: 'Agent Selected', detail: 'Student Telemetry & Policy Agent (Demo Mode)', status: 'done' },
-        { step: 'Documents Retrieved', detail: 'Cross-referenced attendance rules with 5 enrolled courses', status: 'done' },
-        { step: 'Response Generated', detail: 'Generated course table and recovery target', status: 'done' },
+        { step: 'Intent Identified', detail: 'Per-subject percentage & recovery calculation', status: 'done' },
+        { step: 'Agent Selected', detail: 'attendance (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Joined attendance.json + subjects.json via subject_id', status: 'done' },
+        { step: 'Response Generated', detail: 'Highlighted CS501 DBMS at 73.47% (72/98)', status: 'done' },
       ],
     };
   }
 
-  if (q.includes('exam') || q.includes('timetable') || q.includes('schedule')) {
+  // 4. Upcoming Examinations
+  if (q.includes('exam') || q.includes('syllabus') || q.includes('test')) {
+    const rows = INITIAL_EXAMINATIONS.map((exm) => {
+      const dateNote =
+        exm.courseCode === 'CS501'
+          ? `${formatDisplayDate(exm.date)} *(Revised notice: 12 Dec 2026)*`
+          : formatDisplayDate(exm.date);
+      return `| **${exm.courseCode}** | ${exm.courseName} | ${dateNote} | ${exm.syllabus} |`;
+    }).join('\n');
+
     return {
-      content: `### Upcoming End-Semester Examinations
+      agent: 'exams',
+      content: `### Upcoming Examinations (Semester 5)
 
-Your exams run from **December 8 to December 18, 2026**. One timetable conflict was detected in recent circulars:
+| Code | Subject | Exam Date | Syllabus Topics |
+| :--- | :--- | :--- | :--- |
+${rows}
 
-| Course | Date | Time | Hall & Seat | Key Focus Units |
-| :--- | :--- | :--- | :--- | :--- |
-| **CS501** DBMS | Dec 08, 2026 | 09:30 AM – 12:30 PM | Hall B-204 · R14-C08 | B+ Trees, BCNF, 2PL |
-| **CS502** OS | Dec 11, 2026 | 09:30 AM – 12:30 PM | Hall S-102 · R07-C12 | Deadlocks, Virtual Memory |
-| **CS503** CN | Dec 15, 2026 | 02:00 PM – 05:00 PM | Hall E-301 · R21-C03 | OSPF/BGP, TCP Control |
-| **CS504** ML | Dec 18, 2026 | 09:30 AM – 12:30 PM | Hall A-101 · R03-C19 | SVM, Boosting, PCA |
+#### Important Notice Conflict (CS501 DBMS)
+- **\`${DBMS_EXAM_NOTICE_CONFLICT.officialDoc}\`** lists **10 December 2026**.
+- **\`${DBMS_EXAM_NOTICE_CONFLICT.revisedDoc}\`** (newer) lists **12 December 2026**.
+- Please verify the latest official schedule before the exam week.
 
-- **Conflict Flagged:** \`CSE_OS_Viva_Circular_Nov25.pdf\` schedules Batch B2 OS Viva at 10:00 AM on Dec 08 during your CS501 DBMS paper.`,
+> *Demo Dataset Mode: Loaded from \`exams.json\` and notice metadata.*`,
       citations: [
         {
-          id: `cit-${Date.now()}-3`,
-          documentTitle: 'COE_EndSem_Timetable_2026.pdf',
-          section: 'Semester 5 Revised Timetable',
-          page: 2,
-          excerpt: 'CS501 DBMS moved to 08 Dec 2026 morning session in Main Academic Block Hall B-204.',
+          id: `cit-${Date.now()}-ex-off`,
+          documentTitle: DBMS_EXAM_NOTICE_CONFLICT.officialDoc,
+          section: 'Examination Schedule',
+          page: 1,
+          excerpt: 'Official schedule lists CS501 DBMS examination on 10 December 2026.',
         },
         {
-          id: `cit-${Date.now()}-4`,
-          documentTitle: 'CSE_OS_Viva_Circular_Nov25.pdf',
-          section: 'Batch B2 Lab Viva Allocation',
+          id: `cit-${Date.now()}-ex-rev`,
+          documentTitle: DBMS_EXAM_NOTICE_CONFLICT.revisedDoc,
+          section: 'Revised Examination Notice',
           page: 1,
-          excerpt: 'Batch B2 practical evaluation scheduled for Dec 08 at 10:00 AM in Lab-1A.',
+          excerpt: 'Newer revised schedule lists CS501 DBMS examination on 12 December 2026.',
         },
       ],
       agentTrace: [
-        { step: 'Query Received', detail: 'Parsed exam schedule request', status: 'done' },
-        { step: 'Intent Identified', detail: 'Exam timetable retrieval & conflict detection', status: 'done' },
-        { step: 'Agent Selected', detail: 'Examination & Conflict Verification Agent (Demo Mode)', status: 'done' },
-        { step: 'Documents Retrieved', detail: 'Retrieved 2 official PDF notices from local index', status: 'done' },
-        { step: 'Response Generated', detail: 'Built timetable matrix and highlighted Dec 08 overlap', status: 'done' },
+        { step: 'Query Received', detail: 'Parsed examination schedule request', status: 'done' },
+        { step: 'Intent Identified', detail: 'Exam date & syllabus retrieval with conflict check', status: 'done' },
+        { step: 'Agent Selected', detail: 'exams (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Joined exams.json + subjects.json + both exam PDF notices', status: 'done' },
+        { step: 'Response Generated', detail: 'Listed all 5 exams and flagged DBMS date conflict', status: 'done' },
       ],
     };
   }
 
-  if (q.includes('assignment') || q.includes('due')) {
+  // 5. Timetable Queries
+  if (q.includes('timetable') || q.includes('class') || q.includes('schedule') || q.includes('room')) {
+    const days: Weekday[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const matchedDay = days.find((d) => q.includes(d.toLowerCase()));
+    const targetDays = matchedDay ? [matchedDay] : ['Friday', 'Saturday'] as Weekday[];
+    const header = matchedDay ? `${matchedDay} Timetable` : 'Today (Friday) & Upcoming Saturday Timetable';
+
+    const listText = targetDays
+      .map((day) => {
+        const slots = INITIAL_TIMETABLE.filter((s) => s.day === day);
+        const lines = slots
+          .map((s) => `  - **${s.startTime}–${s.endTime}:** ${s.courseCode} ${s.courseName} (Room **${s.room}**)`)
+          .join('\n');
+        return `- **${day} (${slots.length} classes):**\n${lines}`;
+      })
+      .join('\n');
+
     return {
-      content: `### Assignments Due & Urgent Deadlines
+      agent: 'timetable',
+      content: `### ${header}
 
-You currently have **3 active deadlines** and **1 overdue lab**:
+${listText}
 
-- **Overdue — CS502 Operating Systems:** *POSIX Thread Synchronization Lab 4* (Due Nov 25). Submit immediately with lab instructor sign-off.
-- **Due Tomorrow — CS501 DBMS:** *B+ Tree Indexing & Query Optimizer Report* (Due **Nov 28, 11:59 PM**). Include \`EXPLAIN ANALYZE\` trees.
-- **Upcoming — CS503 Computer Networks:** *TCP Congestion Window Simulation (ns-3)* (Due Dec 02).
-- **Upcoming — CS504 Machine Learning:** *Backpropagation Matrix Calculus Worksheet* (Due Dec 05).`,
+Across the full week (Monday–Saturday), your canonical timetable has **${INITIAL_TIMETABLE.length} scheduled sessions** across rooms \`C-201\`, \`C-202\`, \`C-203\`, \`Lab-1\`, and \`B-105\`.
+
+> *Demo Dataset Mode: Joined from \`timetable.json\` and \`subjects.json\` via \`subject_id\`.*`,
+      citations: [],
+      agentTrace: [
+        { step: 'Query Received', detail: 'Parsed weekly timetable query', status: 'done' },
+        { step: 'Intent Identified', detail: 'Day/room class slot lookup', status: 'done' },
+        { step: 'Agent Selected', detail: 'timetable (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: `Filtered ${INITIAL_TIMETABLE.length} canonical timetable entries`, status: 'done' },
+        { step: 'Response Generated', detail: 'Formatted scheduled class blocks by subject_id', status: 'done' },
+      ],
+    };
+  }
+
+  // 6. Assignments & Deadlines
+  if (q.includes('assignment') || q.includes('due') || q.includes('deadline')) {
+    const lines = INITIAL_ASSIGNMENTS.map(
+      (a) =>
+        `- **${a.courseCode} · ${a.title}** — Due **${formatDisplayDate(a.dueDate)}** (Status: \`${a.status}\`, Source: \`${a.sourceDoc}\`)`
+    ).join('\n');
+
+    return {
+      agent: 'academics',
+      content: `### Assignment Deadlines (${INITIAL_ASSIGNMENTS.length} Records)
+
+${lines}
+
+- **Next Immediate Deadline:** **SQL Query Optimization Report** (CS501) due **30 Nov 2026**.
+
+> *Demo Dataset Mode: Loaded from \`assignments.json\` and linked to \`subjects.json\`.*`,
       citations: [
         {
-          id: `cit-${Date.now()}-5`,
-          documentTitle: 'CS501_Assignment3_Rubric.pdf',
-          section: 'Submission & Late Penalty',
+          id: `cit-${Date.now()}-asg`,
+          documentTitle: 'Assignment_Notice_01.pdf',
+          section: 'Semester 5 Assignment Deadlines',
           page: 1,
-          excerpt: 'Final report due Nov 28, 2026 at 11:59 PM; 10% deduction per 24h late window.',
+          excerpt: 'Source document referenced for all 4 Semester 5 assignments (due 2026-11-30 through 2026-12-12).',
         },
       ],
       agentTrace: [
         { step: 'Query Received', detail: 'Checked active assignment deadlines', status: 'done' },
-        { step: 'Intent Identified', detail: 'Deadline triage & rubric extraction', status: 'done' },
-        { step: 'Agent Selected', detail: 'Coursework Tracker Agent (Demo Mode)', status: 'done' },
-        { step: 'Documents Retrieved', detail: 'Matched CS501_Assignment3_Rubric.pdf & syllabus tasks', status: 'done' },
-        { step: 'Response Generated', detail: 'Ordered tasks by urgency and penalty risk', status: 'done' },
+        { step: 'Intent Identified', detail: 'Coursework deadline retrieval', status: 'done' },
+        { step: 'Agent Selected', detail: 'academics (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Matched Assignment_Notice_01.pdf & assignments.json', status: 'done' },
+        { step: 'Response Generated', detail: 'Sorted assignments chronologically by due_date', status: 'done' },
       ],
     };
   }
 
-  if (q.includes('study plan') || q.includes('plan') || q.includes('dbms')) {
+  // 7. Campus Events
+  if (q.includes('event') || q.includes('codesprint') || q.includes('football') || q.includes('cultural') || q.includes('showcase')) {
+    const lines = INITIAL_EVENTS.map(
+      (e) =>
+        `- **${e.title}** (${e.category}) — **${formatDisplayDate(e.date)}** at **${e.venue}**: ${e.description}`
+    ).join('\n');
+
     return {
-      content: `### 5-Day Focused Study Plan (End-Sem Prep)
+      agent: 'events',
+      content: `### Upcoming Campus Events (${INITIAL_EVENTS.length} Events)
 
-Built around your **Dec 08 CS501 DBMS** paper and **Nov 28** assignment deadline:
+${lines}
 
-- **Day 1 (Today · 04:30 PM – 06:00 PM):** Complete B+ Tree Indexing benchmark report & verify query plan trees.
-- **Day 2 (Saturday · 10:00 AM – 12:00 PM):** Relational Algebra, BCNF & 4NF lossless decomposition practice set.
-- **Day 3 (Sunday · 02:00 PM – 04:00 PM):** ACID properties, Strict 2PL, and timestamp-ordering deadlock scenarios.
-- **Day 4 (Monday · 05:30 PM – 07:30 PM):** Operating Systems virtual memory page-replacement & mutex lab recovery.
-- **Day 5 (Tuesday · 06:00 PM – 07:30 PM):** Timed 90-minute CS501 past-paper mock test.`,
+> *Demo Dataset Mode: Loaded from \`events.json\` and \`Campus_Events_December.pdf\` metadata.*`,
       citations: [
         {
-          id: `cit-${Date.now()}-6`,
-          documentTitle: 'COE_EndSem_Timetable_2026.pdf',
-          section: 'CS501 Exam Date & Coverage',
-          page: 2,
-          excerpt: 'CS501 Database Management Systems scheduled Dec 08, 09:30 AM (11 days remaining).',
+          id: `cit-${Date.now()}-evt`,
+          documentTitle: 'Campus_Events_December.pdf',
+          section: 'December Events Calendar',
+          page: 1,
+          excerpt: 'Lists CodeSprint 2026, Campus Cultural Evening, Inter-Department Football, and AI Project Showcase.',
         },
       ],
       agentTrace: [
-        { step: 'Query Received', detail: 'Requested personalized academic study plan', status: 'done' },
-        { step: 'Intent Identified', detail: 'Constraint-aware study schedule synthesis', status: 'done' },
-        { step: 'Agent Selected', detail: 'Study Planner Orchestrator Agent (Demo Mode)', status: 'done' },
-        { step: 'Documents Retrieved', detail: 'Pulled exam dates, free timetable windows, and syllabus topics', status: 'done' },
-        { step: 'Response Generated', detail: 'Created balanced 5-day study cadence', status: 'done' },
+        { step: 'Query Received', detail: 'Parsed campus events query', status: 'done' },
+        { step: 'Intent Identified', detail: 'December event discovery', status: 'done' },
+        { step: 'Agent Selected', detail: 'events (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Matched 4 records from events.json', status: 'done' },
+        { step: 'Response Generated', detail: 'Summarized dates, venues, and categories', status: 'done' },
+      ],
+    };
+  }
+
+  // 8. Study Plan & Reminders
+  if (q.includes('study') || q.includes('plan') || q.includes('reminder') || q.includes('prepare')) {
+    const reminderLines = INITIAL_STUDY_TASKS.map(
+      (r) =>
+        `- **${r.dateLabel} · ${r.timeLabel}** — ${r.title} (${r.courseCode} · *${r.relationLabel}*)`
+    ).join('\n');
+
+    return {
+      agent: 'planner',
+      content: `### Study Plan & Active Reminders
+
+Built from your canonical **assignments**, **examinations**, and **reminders**:
+
+#### Scheduled Reminders
+${reminderLines}
+
+#### Immediate Priorities
+1. **29–30 Nov 2026:** Finalize and submit **SQL Query Optimization Report** (CS501).
+2. **02 Dec 2026:** Complete **Process Scheduling Worksheet** (CS502).
+3. **07–09 Dec 2026:** Revise DBMS normalization and prepare for the **CS501 DBMS Exam** (verify **10 Dec** vs **12 Dec** revised circular).
+
+> *Demo Dataset Mode: Synthesized from \`assignments.json\`, \`exams.json\`, and \`reminders.json\`.*`,
+      citations: [
+        {
+          id: `cit-${Date.now()}-plan`,
+          documentTitle: 'Assignment_Notice_01.pdf',
+          section: 'Upcoming Deadlines',
+          page: 1,
+          excerpt: 'SQL Query Optimization Report due 2026-11-30; Process Scheduling Worksheet due 2026-12-02.',
+        },
+      ],
+      agentTrace: [
+        { step: 'Query Received', detail: 'Requested study planning assistance', status: 'done' },
+        { step: 'Intent Identified', detail: 'Deadline & exam preparation synthesis', status: 'done' },
+        { step: 'Agent Selected', detail: 'planner (Demo Dataset Mode)', status: 'done' },
+        { step: 'Documents Retrieved', detail: 'Combined assignments.json, exams.json, and reminders.json', status: 'done' },
+        { step: 'Response Generated', detail: 'Ordered reminders and deadlines chronologically', status: 'done' },
       ],
     };
   }
 
   const fileNote = attachedFile
-    ? `\n\n> **Attached File Context (${attachedFile}):** Simulated preview parsing complete. Connect the Flask + ChromaDB backend to index arbitrary local PDFs into vector storage.`
+    ? `\n\n> **Attached File (${attachedFile}):** Queued for Flask + ChromaDB ingestion when the backend is connected.`
     : '';
 
   return {
-    content: `### CampusOrbit Summary (Demo Preview)
+    agent: 'academics',
+    content: `### CampusOrbit Academic Summary (Demo Dataset Mode)
 
-I checked your current Semester 5 records for **"${query.trim()}"**:
+Here is your verified status for **${INITIAL_STUDENT_PROFILE.name} (${INITIAL_STUDENT_PROFILE.usn})** on **27 Nov 2026**:
 
-- **Immediate Priority:** Your **CS501 B+ Tree Report** is due tomorrow (**Nov 28, 11:59 PM**).
-- **Attendance Alert:** **CS502 Operating Systems** is at **71.1%**—attend 6 consecutive classes to restore 75% standing.
-- **Document Conflict:** Your **CS501 DBMS exam** on **Dec 08** overlaps with Batch B2 OS Viva.${fileNote}
+- **DBMS Attendance Alert:** **CS501** is at **73.47% (72 / 98)** — below the **${threshold}%** minimum requirement (**6 consecutive classes** needed).
+- **Next Assignment Deadline:** **SQL Query Optimization Report** (CS501) due **30 Nov 2026** (\`Assignment_Notice_01.pdf\`).
+- **Exam Notice Conflict:** \`Exam_Timetable_Official.pdf\` lists DBMS on **10 Dec 2026**, while the newer \`Exam_Timetable_Revised.pdf\` lists **12 Dec 2026**.${fileNote}
 
-Ask about your *attendance breakdown*, *exam timetable*, *assignments due this week*, or *a DBMS study plan* for deeper details.`,
+Try asking: *"What is the DBMS exam date?"*, *"Show my attendance breakdown"*, *"Which assignments are due?"*, *"Show Friday's timetable"*, or *"What campus events are coming up?"*.`,
     citations: [
       {
-        id: `cit-${Date.now()}-7`,
-        documentTitle: 'COE_EndSem_Timetable_2026.pdf',
-        section: 'Overview',
+        id: `cit-${Date.now()}-sum`,
+        documentTitle: 'Attendance_Policy.pdf',
+        section: 'Minimum Attendance Requirement',
         page: 1,
-        excerpt: 'Official odd-semester academic calendar and exam seating guidelines.',
+        excerpt: 'The minimum attendance requirement is 75%.',
       },
     ],
     agentTrace: [
-      { step: 'Query Received', detail: `Received natural language prompt`, status: 'done' },
-      { step: 'Intent Identified', detail: 'General academic assistant routing', status: 'done' },
-      { step: 'Agent Selected', detail: 'CampusOrbit Router Agent (Demo Mode)', status: 'done' },
-      { step: 'Documents Retrieved', detail: 'Scanned 5 indexed campus circulars', status: 'done' },
-      { step: 'Response Generated', detail: 'Delivered simulated summary (ready for Flask + Groq)', status: 'done' },
+      { step: 'Query Received', detail: 'Analyzed academic companion prompt', status: 'done' },
+      { step: 'Intent Identified', detail: 'General workspace briefing', status: 'done' },
+      { step: 'Agent Selected', detail: 'academics (Demo Dataset Mode)', status: 'done' },
+      { step: 'Documents Retrieved', detail: 'Scanned canonical dataset records & 5 indexed PDFs', status: 'done' },
+      { step: 'Response Generated', detail: 'Returned dataset-grounded summary', status: 'done' },
     ],
   };
 }
 
 export const chatService = {
+  async fetchChatHistory(): Promise<ChatThread[]> {
+    const result = await apiRequest<ChatThread[]>(
+      API_CONFIG.endpoints.chatHistory,
+      { method: 'GET' },
+      () => INITIAL_CHAT_THREADS
+    );
+    return result.data;
+  },
+
   async sendMessage(
     prompt: string,
     history: ChatMessage[],
@@ -217,13 +411,18 @@ export const chatService = {
         method: 'POST',
         body: JSON.stringify({
           message: prompt,
-          history: history.map((m) => ({ role: m.role, content: m.content })),
+          history: history.map((m) => ({
+            role: m.role,
+            content: m.content,
+            agent: m.agent,
+            created_at: m.timestamp,
+          })),
           attachedFile,
         }),
       },
       async () => {
-        await new Promise((resolve) => setTimeout(resolve, 650));
-        return buildMockCopilotReply(prompt, attachedFile);
+        await new Promise((resolve) => setTimeout(resolve, 550));
+        return buildDatasetDemoReply(prompt, attachedFile);
       }
     );
 

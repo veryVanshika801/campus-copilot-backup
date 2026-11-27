@@ -1,7 +1,7 @@
 /**
  * Centralized API Client configured for Python Flask REST Backend.
- * Endpoints use VITE_API_BASE_URL and gracefully fall back to deterministic
- * mock responses when the Flask server is not running or Demo Mode is enabled.
+ * Endpoints use VITE_API_BASE_URL and gracefully fall back to canonical
+ * demo dataset responses when the Flask server is offline or Demo Mode is active.
  */
 
 export const API_CONFIG = {
@@ -11,14 +11,18 @@ export const API_CONFIG = {
     login: '/api/auth/login',
     signup: '/api/auth/signup',
     dashboard: '/api/dashboard',
-    chat: '/api/chat',
-    documents: '/api/documents',
-    documentsUpload: '/api/documents/upload',
+    subjects: '/api/subjects',
+    assignments: '/api/assignments',
+    exams: '/api/exams',
     attendance: '/api/attendance',
     timetable: '/api/timetable',
-    assignments: '/api/assignments',
+    reminders: '/api/reminders',
+    documents: '/api/documents',
+    documentsUpload: '/api/documents/upload',
     events: '/api/events',
     notifications: '/api/notifications',
+    chatHistory: '/api/chat/history',
+    chat: '/api/chat',
   },
 } as const;
 
@@ -56,7 +60,7 @@ export async function apiRequest<T>(
         return { data: payload, source: 'flask-api' };
       }
     } catch {
-      // Flask backend unreachable; fall through to mock data cleanly
+      // Flask backend unreachable; fall through to canonical demo dataset
     }
   }
 

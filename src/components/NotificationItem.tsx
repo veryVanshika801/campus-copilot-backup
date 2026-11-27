@@ -1,12 +1,9 @@
 import React from 'react';
 import {
   AlertTriangle,
-  BookCheck,
-  CalendarDays,
   Check,
+  Clock,
   FileWarning,
-  GraduationCap,
-  Megaphone,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NotificationItem as NotificationType } from '../types';
@@ -18,12 +15,9 @@ interface NotificationItemProps {
   onOpen?: (route?: string) => void;
 }
 
-const CATEGORY_ICON_MAP = {
-  Assignment: BookCheck,
-  Examination: GraduationCap,
+const CATEGORY_ICON_MAP: Record<NotificationType['category'], typeof AlertTriangle> = {
   Attendance: AlertTriangle,
-  Notice: Megaphone,
-  Event: CalendarDays,
+  Deadline: Clock,
   Conflict: FileWarning,
 };
 
@@ -32,13 +26,11 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   onToggleRead,
   onOpen,
 }) => {
-  const Icon = CATEGORY_ICON_MAP[item.category];
+  const Icon = CATEGORY_ICON_MAP[item.category] || AlertTriangle;
   const iconTone =
     item.category === 'Conflict' || item.category === 'Attendance'
       ? 'bg-[#E94F4F]/12 text-[#E94F4F]'
-      : item.category === 'Assignment' || item.category === 'Examination'
-      ? 'bg-[#F4B740]/16 text-[#B7790A] dark:text-[#F4B740]'
-      : 'bg-[#FF8A00]/12 text-[#FF8A00]';
+      : 'bg-[#F4B740]/16 text-[#B7790A] dark:text-[#F4B740]';
 
   return (
     <motion.div

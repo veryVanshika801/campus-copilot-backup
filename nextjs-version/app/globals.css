@@ -1,36 +1,81 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --cc-bg: #f8f6f0;
   --cc-bg-canvas: #f8f6f0;
   --cc-bg-surface: #ffffff;
-  --cc-bg-dark: #0b0d10;
+  --cc-bg-dark: #080a0d;
   --cc-bg-charcoal: #15181d;
+  --cc-text: #171717;
   --cc-text-main: #171717;
-  --cc-text-muted: #6b7280;
-  --cc-border: #e6e2d8;
+  --cc-sidebar: #0b0d10;
+  --cc-charcoal: #15181d;
+  --cc-card: #ffffff;
   --cc-orange: #ff8a00;
   --cc-orange-deep: #ff6a2a;
+  --cc-orange-secondary: #ff6a2a;
   --cc-amber: #f4b740;
+  --cc-amber-soft: #ffb45a;
+  --cc-yellow: #f4b740;
   --cc-green: #2e9b6b;
   --cc-red: #e94f4f;
-  --cc-font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --cc-border: #e6e2d8;
+  --cc-muted: #6b7280;
+
+  --cc-surface: #ffffff;
+  --cc-surface-muted: #f8f6f0;
+  --cc-text-primary: #171717;
+  --cc-text-secondary: #3f3f46;
+  --cc-text-muted: #6b7280;
+
+  --cc-font-display: var(--font-display), "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --cc-font-body: var(--font-body), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --cc-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html {
-  scroll-behavior: smooth;
+.dark {
+  --cc-bg: #0b0d10;
+  --cc-card: #15181d;
+  --cc-surface: #15181d;
+  --cc-surface-muted: #0b0d10;
+  --cc-border: #242933;
+  --cc-text-primary: #f8f6f0;
+  --cc-text-secondary: #d4d4d8;
+  --cc-text-muted: #9ca3af;
 }
 
-body {
-  background-color: var(--cc-bg-canvas);
-  color: var(--cc-text-main);
-  font-family: var(--cc-font-body);
-  font-size: 15px;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+@layer base {
+  html {
+    font-family: var(--cc-font-body);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--cc-surface-muted);
+    color: var(--cc-text-primary);
+    font-family: var(--cc-font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--cc-font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #ff8a00;
+    outline-offset: 2px;
+  }
 }
 
 .font-display {
@@ -46,10 +91,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 .heading-hero {
   font-family: var(--cc-font-display);
-  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
-  line-height: 1.04;
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  line-height: 1.05;
   letter-spacing: -0.02em;
   font-weight: 600;
 }
@@ -58,6 +107,14 @@ body {
   font-family: var(--cc-font-display);
   font-size: clamp(1.9rem, 3.2vw, 2.75rem);
   line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.heading-page {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  line-height: 1.14;
   letter-spacing: -0.015em;
   font-weight: 600;
 }
@@ -125,12 +182,22 @@ body {
 @keyframes starTwinkle {
   0%,
   100% {
-    opacity: 0.28;
+    opacity: 0.25;
     transform: scale(0.92);
   }
   50% {
     opacity: 0.95;
-    transform: scale(1.15);
+    transform: scale(1.12);
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
   }
 }
 
@@ -185,33 +252,38 @@ body {
 }
 
 .animate-earth-spin {
-  animation: earthSpin 36s linear infinite;
+  animation: earthSpin 52s linear infinite;
   will-change: transform;
 }
 
 .animate-cloud-spin {
-  animation: cloudSpin 24s linear infinite;
+  animation: cloudSpin 38s linear infinite;
   will-change: transform;
 }
 
 .animate-orbit-slow {
-  animation: orbitRotate 34s linear infinite;
+  animation: orbitRotate 36s linear infinite;
   will-change: transform;
 }
 
 .animate-orbit-medium {
-  animation: orbitRotateReverse 22s linear infinite;
+  animation: orbitRotateReverse 24s linear infinite;
   will-change: transform;
 }
 
 .animate-orbit-fast {
-  animation: orbitRotate 15s linear infinite;
+  animation: orbitRotate 18s linear infinite;
   will-change: transform;
 }
 
 .animate-star-twinkle {
   animation: starTwinkle 4s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-nebula-drift {
@@ -234,21 +306,30 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .animate-earth-spin,
-  .animate-cloud-spin,
-  .animate-orbit-slow,
-  .animate-orbit-medium,
-  .animate-orbit-fast,
-  .animate-star-twinkle,
-  .animate-nebula-drift,
-  .animate-ambient-glow,
-  .animate-particle-drift,
-  .animate-fade-slide-up {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast {
+  --cc-border: #9ca3af;
+  --cc-text-muted: #1f2937;
+}
+
+.dark.high-contrast {
+  --cc-border: #6b7280;
+  --cc-text-muted: #e5e7eb;
+}

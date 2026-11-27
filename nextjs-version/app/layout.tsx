@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, JetBrains_Mono, Manrope } from 'next/font/google';
 import React from 'react';
+import { Providers } from '../components/Providers';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -44,7 +45,9 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

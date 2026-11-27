@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { OrbitalNetworkGlobe } from './OrbitalNetworkGlobe';
+import { StudentAvatar } from './StudentAvatar';
 
 interface FeatureItem {
   num: string;
@@ -241,10 +243,10 @@ export const CampusOrbitDemo: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#171717]">
-      {/* TOP BAR CONTRACT: 3 ZONES (Brand | 4 Links | 1 Primary CTA) */}
-      <header className="sticky top-0 z-40 bg-[#0B0D10]/95 backdrop-blur-md text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-8">
+    <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#171717] overflow-x-clip">
+      {/* TOP BAR CONTRACT: 3 ZONES (Brand | 4 Links | Primary Action) */}
+      <header className="sticky top-0 z-40 bg-[#080A0D]/95 backdrop-blur-md text-white border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <button
             type="button"
             onClick={() => scrollToSection('home')}
@@ -304,7 +306,17 @@ export const CampusOrbitDemo: React.FC = () => {
             </button>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollToSection('preview')}
+              className="hidden lg:inline-flex items-center gap-2.5 text-left text-xs text-white/85 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Jump to Riya Sharma academic profile sandbox"
+            >
+              <StudentAvatar name="Riya Sharma" size="sm" />
+              <span className="font-medium">Riya Sharma</span>
+            </button>
+
             <button
               type="button"
               onClick={() => scrollToSection('preview')}
@@ -331,7 +343,20 @@ export const CampusOrbitDemo: React.FC = () => {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#15181D] px-6 py-4 space-y-2">
+          <div className="md:hidden border-t border-white/10 bg-[#15181D] px-5 py-4 space-y-2">
+            <button
+              type="button"
+              onClick={() => scrollToSection('preview')}
+              className="flex items-center gap-3 w-full text-left py-2 pb-3 mb-1 border-b border-white/10 cursor-pointer"
+            >
+              <StudentAvatar name="Riya Sharma" size="sm" />
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-white">Riya Sharma</div>
+                <div className="text-xs text-white/65">
+                  Computer Science · USN <span className="font-mono-tabular text-[#FF8A00]">1NT24CS084</span>
+                </div>
+              </div>
+            </button>
             {[
               { id: 'features', label: 'Capabilities' },
               { id: 'preview', label: 'Live Sandbox' },
@@ -355,18 +380,18 @@ export const CampusOrbitDemo: React.FC = () => {
         {/* SECTION 1: CINEMATIC COSMIC HERO */}
         <section
           id="home"
-          className="relative min-h-[640px] lg:min-h-[88vh] flex flex-col justify-between bg-[#0B0D10] text-white overflow-hidden"
+          className="relative min-h-[640px] lg:min-h-[86vh] flex flex-col justify-between bg-[#080A0D] text-white overflow-hidden"
         >
-          {/* Animated Cosmic Earth, Orbital Rings, Nebula & Twinkling Stars */}
+          {/* Subtle Cosmic Backdrop: Stars, Drifting Particles & Warm Atmospheric Nebula */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden select-none"
           >
             <div
-              className="absolute right-[-16%] sm:right-[-4%] top-[8%] w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] rounded-full animate-nebula-drift"
+              className="absolute right-[-18%] lg:right-[-2%] top-[6%] w-[440px] h-[440px] sm:w-[680px] sm:h-[680px] rounded-full animate-nebula-drift"
               style={{
                 background:
-                  'radial-gradient(circle at 46% 44%, rgba(255, 138, 0, 0.14) 0%, rgba(244, 183, 64, 0.06) 36%, rgba(11, 13, 16, 0) 70%)',
+                  'radial-gradient(circle at 48% 46%, rgba(255, 138, 0, 0.14) 0%, rgba(244, 183, 64, 0.06) 38%, rgba(8, 10, 13, 0) 72%)',
               }}
             />
 
@@ -388,7 +413,7 @@ export const CampusOrbitDemo: React.FC = () => {
             {PARTICLES.map((p, idx) => (
               <span
                 key={`p-${idx}`}
-                className="absolute rounded-full bg-[#F4B740]/60 animate-particle-drift"
+                className="absolute rounded-full bg-[#F4B740]/55 animate-particle-drift"
                 style={{
                   top: p.top,
                   left: p.left,
@@ -399,106 +424,15 @@ export const CampusOrbitDemo: React.FC = () => {
                 }}
               />
             ))}
-
-            <div
-              className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] lg:w-[620px] lg:h-[620px] rounded-full animate-ambient-glow"
-              style={{
-                background:
-                  'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.28) 0%, rgba(255, 106, 42, 0.12) 40%, rgba(11, 13, 16, 0) 72%)',
-              }}
-            />
-
-            <div className="absolute right-[-18%] sm:right-[4%] lg:right-[8%] top-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] lg:w-[540px] lg:h-[540px] flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-white/10 animate-orbit-slow">
-                <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_10px_rgba(255,138,0,0.85)]" />
-              </div>
-
-              <div
-                className="absolute inset-[10%] rounded-full border border-[#FF8A00]/25"
-                style={{ transform: 'rotate(-22deg) scaleY(0.56)' }}
-              >
-                <div className="w-full h-full animate-orbit-medium relative">
-                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F4B740] shadow-[0_0_10px_rgba(244,183,64,0.85)]" />
-                </div>
-              </div>
-
-              <div
-                className="absolute inset-[16%] rounded-full border border-white/15"
-                style={{ transform: 'rotate(28deg) scaleY(0.46)' }}
-              >
-                <div className="w-full h-full animate-orbit-fast relative">
-                  <span className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-2 rounded-full bg-[#FF6A2A]" />
-                </div>
-              </div>
-
-              <div
-                className="relative w-[210px] h-[210px] sm:w-[290px] sm:h-[290px] lg:w-[340px] lg:h-[340px] rounded-full overflow-hidden border border-[#FF8A00]/30 shadow-[0_0_60px_rgba(255,138,0,0.22)]"
-                style={{
-                  background:
-                    'radial-gradient(circle at 28% 30%, #262A34 0%, #151820 55%, #0B0D10 100%)',
-                }}
-              >
-                <div className="absolute inset-y-0 left-0 w-[200%] flex animate-earth-spin opacity-85">
-                  {[0, 1].map((panel) => (
-                    <svg
-                      key={panel}
-                      viewBox="0 0 400 400"
-                      className="w-1/2 h-full shrink-0"
-                      preserveAspectRatio="none"
-                    >
-                      <g stroke="rgba(255, 138, 0, 0.14)" strokeWidth="0.8" fill="none">
-                        <line x1="0" y1="100" x2="400" y2="100" />
-                        <line x1="0" y1="200" x2="400" y2="200" />
-                        <line x1="0" y1="300" x2="400" y2="300" />
-                        <line x1="100" y1="0" x2="100" y2="400" />
-                        <line x1="200" y1="0" x2="200" y2="400" />
-                        <line x1="300" y1="0" x2="300" y2="400" />
-                      </g>
-                      <g fill="rgba(255, 138, 0, 0.24)" stroke="rgba(255, 180, 80, 0.35)" strokeWidth="1">
-                        <path d="M35,115 C58,92 108,88 128,118 C144,142 126,174 148,196 C162,210 142,248 118,242 C96,236 94,205 72,192 C48,178 18,140 35,115 Z" />
-                        <path d="M192,98 C236,84 295,94 316,126 C332,150 318,186 286,196 C262,204 268,236 244,258 C222,278 194,264 196,232 C198,200 176,176 178,144 C180,118 176,104 192,98 Z" />
-                        <path d="M294,236 C322,226 364,238 372,268 C380,294 352,318 322,310 C294,302 276,264 294,236 Z" />
-                      </g>
-                    </svg>
-                  ))}
-                </div>
-
-                <div className="absolute inset-y-0 left-0 w-[200%] flex animate-cloud-spin opacity-25">
-                  {[0, 1].map((panel) => (
-                    <svg
-                      key={panel}
-                      viewBox="0 0 400 400"
-                      className="w-1/2 h-full shrink-0"
-                      preserveAspectRatio="none"
-                    >
-                      <g fill="rgba(255, 255, 255, 0.45)">
-                        <ellipse cx="95" cy="120" rx="52" ry="8" />
-                        <ellipse cx="265" cy="168" rx="64" ry="9" />
-                        <ellipse cx="180" cy="245" rx="56" ry="7" />
-                      </g>
-                    </svg>
-                  ))}
-                </div>
-
-                <div
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 26% 32%, rgba(255, 180, 90, 0.14) 0%, rgba(11, 13, 16, 0.15) 42%, rgba(6, 7, 10, 0.88) 76%, rgba(4, 5, 7, 0.97) 100%)',
-                    boxShadow:
-                      'inset 10px 6px 26px rgba(255, 138, 0, 0.35), inset -28px -18px 48px rgba(0, 0, 0, 0.92)',
-                  }}
-                />
-              </div>
-            </div>
           </div>
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0B0D10]/95 via-[#0B0D10]/75 to-transparent pointer-events-none"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080A0D] via-[#080A0D]/70 to-transparent lg:w-3/5"
           />
 
-          <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-10 flex items-center justify-between gap-4">
+          {/* Top Eyebrow Row */}
+          <div className="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 lg:px-10 pt-7 sm:pt-9 flex items-center justify-between gap-4">
             <div className="text-eyebrow text-[#F4B740]">
               THE FUTURE OF YOUR ACADEMIC UNIVERSE
             </div>
@@ -507,48 +441,58 @@ export const CampusOrbitDemo: React.FC = () => {
             </div>
           </div>
 
-          <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-14">
-            <div className="max-w-2xl">
-              <h1 className="heading-hero text-balance mb-6 animate-fade-slide-up">
-                YOUR CAMPUS.
-                <br />
-                YOUR <span className="italic text-[#FF8A00]">UNIVERSE.</span>
-              </h1>
+          {/* Balanced Split Hero Grid: Left Editorial Content, Right 3D Orbital Network Globe */}
+          <div className="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 lg:px-10 my-auto py-8 sm:py-10 lg:py-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
+              <div className="lg:col-span-6 min-w-0 relative z-20">
+                <h1 className="heading-hero text-white mb-5 sm:mb-6 animate-fade-slide-up">
+                  YOUR CAMPUS.
+                  <br />
+                  YOUR <span className="italic text-[#FF8A00]">UNIVERSE.</span>
+                </h1>
 
-              <p
-                className="text-base sm:text-[17px] text-white/80 leading-relaxed max-w-xl mb-10 animate-fade-slide-up"
-                style={{ animationDelay: '90ms' }}
-              >
-                Meet CampusOrbit — your intelligent academic companion. Manage your studies,
-                understand college documents, track attendance thresholds, and experience a smarter
-                campus journey from one editorial workspace.
-              </p>
-
-              <div
-                className="flex flex-wrap items-center gap-4 animate-fade-slide-up"
-                style={{ animationDelay: '170ms' }}
-              >
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('preview')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] shadow-[0_6px_22px_rgba(255,138,0,0.3)] text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                <p
+                  className="text-[15px] sm:text-[17px] text-white/80 leading-relaxed max-w-xl mb-7 sm:mb-9 animate-fade-slide-up"
+                  style={{ animationDelay: '90ms' }}
                 >
-                  <span>Launch Sandbox</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                  Meet CampusOrbit — your intelligent academic companion. Manage your studies,
+                  understand college documents, track attendance thresholds, and experience a smarter
+                  campus journey from one editorial workspace.
+                </p>
 
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('features')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 active:translate-y-0 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                <div
+                  className="flex flex-wrap items-center gap-3.5 sm:gap-4 animate-fade-slide-up"
+                  style={{ animationDelay: '170ms' }}
                 >
-                  Explore Capabilities
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('preview')}
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 sm:px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] shadow-[0_6px_22px_rgba(255,138,0,0.3)] text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Launch Sandbox</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('features')}
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 sm:px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 active:translate-y-0 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  >
+                    Explore Capabilities
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 min-w-0 relative z-10 flex items-center justify-center lg:justify-end">
+                <div className="relative w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] md:w-[410px] md:h-[410px] lg:w-[450px] lg:h-[450px] xl:w-[490px] xl:h-[490px] max-w-full shrink-0">
+                  <OrbitalNetworkGlobe />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-6">
+          {/* Bottom Bar */}
+          <div className="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 lg:px-10 pb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-5">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
               <span>One intelligent companion for your entire academic journey</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
@@ -630,10 +574,16 @@ export const CampusOrbitDemo: React.FC = () => {
                   <span className="italic text-[#FF8A00]">citation-backed</span> retrieval.
                 </h2>
               </div>
-              <div className="text-xs text-[#6B7280] font-medium">
-                Active Profile: <span className="text-[#171717]">Riya Sharma</span> (
-                <span className="font-mono-tabular text-[#171717]">student1 · 1NT24CS084</span>) ·
-                Computer Science · Semester 5
+              <div className="flex items-center gap-3.5 shrink-0">
+                <StudentAvatar name="Riya Sharma" size="lg" />
+                <div className="text-xs text-[#6B7280] leading-relaxed">
+                  <div className="font-semibold text-[#171717] text-sm">Riya Sharma</div>
+                  <div>
+                    <span className="font-mono-tabular text-[#171717]">student1</span> ·{' '}
+                    <span className="font-mono-tabular text-[#FF8A00] font-semibold">1NT24CS084</span>
+                  </div>
+                  <div>Computer Science · Semester 5</div>
+                </div>
               </div>
             </div>
 
@@ -794,7 +744,14 @@ export const CampusOrbitDemo: React.FC = () => {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-[#242933] flex flex-wrap items-center justify-between gap-3 text-xs text-white/60">
-                  <span>Rendered with Next.js App Router + React 19</span>
+                  <div className="flex items-center gap-2.5">
+                    <StudentAvatar name="Riya Sharma" size="sm" />
+                    <div>
+                      <span className="text-white font-medium">Riya Sharma</span>
+                      <span className="mx-1.5 text-white/35">·</span>
+                      <span>Computer Science · Sem 5</span>
+                    </div>
+                  </div>
                   <span className="font-mono-tabular text-[#FF8A00]">USN 1NT24CS084</span>
                 </div>
               </div>

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+:root {
+  --cc-bg-canvas: #f8f8f6;
+  --cc-bg-surface: #ffffff;
+  --cc-bg-dark: #090b0e;
+  --cc-bg-charcoal: #0f1115;
+  --cc-text-main: #111827;
+  --cc-text-muted: #6b7280;
+  --cc-border: #e7e7e2;
+  --cc-orange: #ff8a00;
+  --cc-orange-deep: #ff6a2a;
+  --cc-amber: #f4b740;
+  --cc-green: #2e9b6b;
+  --cc-red: #e94f4f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cc-bg-canvas);
+  color: var(--cc-text-main);
+  font-family: "DM Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes earthSpin {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cloudSpin {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes orbitRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitRotateReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+.animate-earth-spin {
+  animation: earthSpin 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-cloud-spin {
+  animation: cloudSpin 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-slow {
+  animation: orbitRotate 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-medium {
+  animation: orbitRotateReverse 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-fast {
+  animation: orbitRotate 15s linear infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-earth-spin,
+  .animate-cloud-spin,
+  .animate-orbit-slow,
+  .animate-orbit-medium,
+  .animate-orbit-fast,
+  .animate-star-twinkle {
+    animation: none !important;
+  }
+}

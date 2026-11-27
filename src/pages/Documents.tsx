@@ -1,0 +1,404 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarClock,
+  CheckCircle2,
+  FileText,
+  FileUp,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { PrimaryButton } from '../components/Button';
+import { PageHeader } from '../components/PageHeader';
+import { EmptyState, LoadingSpinner, SearchBar, StatusText } from '../components/UiPrimitives';
+import { useApp } from '../context/AppContext';
+import { DashboardLayout } from '../layouts/DashboardLayout';
+import { documentService } from '../services/documentService';
+import { DocumentCategory } from '../types';
+
+const CATEGORIES: Array<'All' | DocumentCategory> = [
+  'All',
+  'Examination Notices',
+  'Attendance Policies',
+  'Assignment Notices',
+  'Academic Regulations',
+  'Campus Event Notices',
+];
+
+export const Documents: React.FC = () => {
+  const navigate = useNavigate();
+  const { user, documents, documentInsights, addDocument, addToast } = useApp();
+
+  const [selectedCategory, setSelectedCategory] = useState<'All' | DocumentCategory>('All');
+  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('Examination Notices');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDocId, setSelectedDocId] = useState<string>(documents[0]?.id || '');
+  const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const filteredDocs = useMemo(() => {
+    return documents.filter((doc) => {
+      const matchesCat = selectedCategory === 'All' || doc.category === selectedCategory;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        doc.title.toLowerCase().includes(q) ||
+        doc.fileName.toLowerCase().includes(q) ||
+        doc.summary.toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
+    });
+  }, [documents, selectedCategory, searchQuery]);
+
+  const activeDoc =
+    documents.find((d) => d.id === selectedDocId) || filteredDocs[0] || documents[0];
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      addToast({
+        type: 'warning',
+        title: 'PDF files recommended',
+        description: 'Please select a .pdf circular or notice to upload.',
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const uploaded = await documentService.uploadDocument(file, uploadCategory);
+      addDocument(uploaded);
+      setSelectedDocId(uploaded.id);
+      addToast({
+        type: 'success',
+        title: 'Document processed',
+        description: `${uploaded.fileName} added under ${uploadCategory}.`,
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <DashboardLayout>
+      <PageHeader
+        title="Document Intelligence"
+        subtitle={`Indexed circulars for USN ${user.usn} · Upload PDFs, inspect extracted dates, and review schedule conflicts`}
+      />
+
+      {/* UPLOAD & DOCUMENT INTELLIGENCE TOP ROW */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
+        {/* Upload Dropzone */}
+        <section className="lg:col-span-5 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+                Upload Campus PDF
+              </h2>
+              <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">PDF Ingestion</span>
+            </div>
+
+            <div className="mb-4">
+              <label
+                htmlFor="upload-category"
+                className="block text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] mb-1.5"
+              >
+                Document category
+              </label>
+              <select
+                id="upload-category"
+                value={uploadCategory}
+                onChange={(e) => setUploadCategory(e.target.value as DocumentCategory)}
+                className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21] text-[#111827] dark:text-white focus:border-[#FF8A00] focus:outline-none"
+              >
+                {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                handleFiles(e.dataTransfer.files);
+              }}
+              className={`rounded-xl border-2 border-dashed p-7 text-center transition-colors ${
+                isDragging
+                  ? 'border-[#FF8A00] bg-[#FF8A00]/8'
+                  : 'border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21]'
+              }`}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf"
+                className="hidden"
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+
+              {isUploading ? (
+                <div className="py-4 flex justify-center">
+                  <LoadingSpinner label="Extracting dates and clauses..." />
+                </div>
+              ) : (
+                <>
+                  <div className="w-11 h-11 rounded-lg bg-[#0F1115] text-[#FF8A00] flex items-center justify-center mx-auto mb-3">
+                    <FileUp className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] mb-1">
+                    Drag and drop a PDF notice here
+                  </p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
+                    Exam schedules, attendance circulars, or assignment rubrics
+                  </p>
+                  <PrimaryButton
+                    type="button"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Choose PDF File
+                  </PrimaryButton>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* DOCUMENT INTELLIGENCE INSIGHTS */}
+        <section className="lg:col-span-7 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+                DOCUMENT INTELLIGENCE
+              </h2>
+            </div>
+            <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+              Extracted from {documents.length} circulars
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {documentInsights.map((ins) => (
+              <div
+                key={ins.id}
+                className={`rounded-lg border p-4 ${
+                  ins.severity === 'critical'
+                    ? 'border-[#E94F4F]/45 bg-[#E94F4F]/6'
+                    : ins.severity === 'warning'
+                    ? 'border-[#F4B740]/50 bg-[#F4B740]/8'
+                    : 'border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-semibold ${
+                      ins.severity === 'critical'
+                        ? 'text-[#E94F4F]'
+                        : ins.severity === 'warning'
+                        ? 'text-[#B7790A] dark:text-[#F4B740]'
+                        : 'text-[#FF8A00]'
+                    }`}
+                  >
+                    {ins.severity === 'critical' ? (
+                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {ins.type}
+                  </span>
+                  <span className="font-mono-tabular text-[#6B7280] dark:text-[#9CA3AF]">
+                    {ins.dateLabel}
+                  </span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] mb-1">
+                  {ins.title}
+                </h3>
+                <p className="text-xs text-[#374151] dark:text-[#D1D5DB] leading-relaxed mb-2">
+                  {ins.detail}
+                </p>
+                <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] truncate">
+                  Source: {ins.sourceDoc}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* FILTER BAR + SEARCH */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#0F1115] dark:bg-white text-white dark:text-[#111827]'
+                    : 'bg-white dark:bg-[#13161C] border border-[#E7E7E2] dark:border-[#232730] text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <SearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Filter documents by title or filename..."
+          className="w-full lg:w-72"
+          ariaLabel="Filter uploaded documents"
+        />
+      </div>
+
+      {/* DOCUMENT LIST + PDF PREVIEW PANEL */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="lg:col-span-6 space-y-3">
+          {filteredDocs.length === 0 ? (
+            <EmptyState
+              title="No matching documents"
+              description="Try clearing your search query or switching document categories."
+              action={
+                <PrimaryButton
+                  size="sm"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('All');
+                  }}
+                >
+                  Reset Filters
+                </PrimaryButton>
+              }
+            />
+          ) : (
+            filteredDocs.map((doc) => {
+              const selected = activeDoc?.id === doc.id;
+              return (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => setSelectedDocId(doc.id)}
+                  className={`w-full text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+                    selected
+                      ? 'border-[#FF8A00] bg-[#FFFBF5] dark:bg-[#1A1612]'
+                      : 'border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] hover:border-[#FF8A00]/65'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileText className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
+                      <h3 className="font-display text-sm font-bold text-[#111827] dark:text-[#F8F8F6] truncate">
+                        {doc.title}
+                      </h3>
+                    </div>
+                    <StatusText
+                      tone={
+                        doc.status === 'Conflict Flagged'
+                          ? 'danger'
+                          : doc.status === 'Processing'
+                          ? 'warning'
+                          : 'success'
+                      }
+                      label={doc.status}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    <span>{doc.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">{doc.uploadDate}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {doc.pageCount} pages ({doc.sizeLabel})
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </section>
+
+        {/* PDF Preview Panel */}
+        <section className="lg:col-span-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          {activeDoc ? (
+            <div>
+              <div className="pb-4 mb-5 border-b border-[#E7E7E2] dark:border-[#232730]">
+                <div className="text-xs font-semibold text-[#FF8A00] mb-1">
+                  PDF Document Preview · {activeDoc.category}
+                </div>
+                <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+                  {activeDoc.title}
+                </h2>
+                <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+                  {activeDoc.fileName} · {activeDoc.pageCount} pages · {activeDoc.sizeLabel}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21] p-5 mb-5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                  Extracted Document Summary
+                </div>
+                <p className="text-sm text-[#374151] dark:text-[#D1D5DB] leading-relaxed mb-4">
+                  {activeDoc.summary}
+                </p>
+
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                  Key Indexed Clauses
+                </div>
+                <ul className="space-y-2.5">
+                  {activeDoc.keyClauses.map((clause, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[#111827] dark:text-[#F8F8F6]"
+                    >
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#2E9B6B] mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-relaxed">{clause}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] inline-flex items-center gap-1.5">
+                  <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Full PDF byte rendering activates with Flask storage</span>
+                </span>
+                <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
+                  <span>Ask Copilot About This PDF</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </PrimaryButton>
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              title="Select a document"
+              description="Click any document from the list to inspect its extracted summary and key clauses."
+            />
+          )}
+        </section>
+      </div>
+    </DashboardLayout>
+  );
+};

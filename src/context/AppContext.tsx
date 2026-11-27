@@ -1,0 +1,372 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  INITIAL_ASSIGNMENTS,
+  INITIAL_ATTENDANCE,
+  INITIAL_DOCUMENTS,
+  INITIAL_DOCUMENT_INSIGHTS,
+  INITIAL_EVENTS,
+  INITIAL_EXAMINATIONS,
+  INITIAL_NOTIFICATIONS,
+  INITIAL_STUDENT_PROFILE,
+  INITIAL_STUDY_TASKS,
+  INITIAL_SUBJECT_GOALS,
+  INITIAL_TIMETABLE,
+} from '../data/mockData';
+import {
+  Assignment,
+  AttendanceSubject,
+  CampusDocument,
+  CampusEvent,
+  DocumentInsight,
+  Examination,
+  NotificationItem,
+  StudentProfile,
+  StudyTask,
+  SubjectGoal,
+  TimetableSlot,
+  ToastMessage,
+  UserSettings,
+} from '../types';
+
+const STORAGE_KEY = 'campus_copilot_demo_state_v1';
+
+const DEFAULT_SETTINGS: UserSettings = {
+  theme: 'light',
+  reducedMotion: false,
+  highContrast: false,
+  emailAlerts: true,
+  attendanceWarnings: true,
+  examReminders: true,
+  eventDigests: true,
+  attendanceThreshold: 75,
+};
+
+interface PersistedState {
+  isAuthenticated: boolean;
+  user: StudentProfile;
+  settings: UserSettings;
+  assignments: Assignment[];
+  attendance: AttendanceSubject[];
+  documents: CampusDocument[];
+  studyTasks: StudyTask[];
+  events: CampusEvent[];
+  notifications: NotificationItem[];
+}
+
+function loadInitialState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<PersistedState> & {
+        user?: Partial<StudentProfile> & { studentId?: string };
+      };
+      const hydratedUser: StudentProfile = parsed.user
+        ? {
+            ...INITIAL_STUDENT_PROFILE,
+            ...parsed.user,
+            usn: parsed.user.usn || parsed.user.studentId || INITIAL_STUDENT_PROFILE.usn,
+          }
+        : INITIAL_STUDENT_PROFILE;
+      return {
+        isAuthenticated: Boolean(parsed.isAuthenticated),
+        user: hydratedUser,
+        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+        assignments: parsed.assignments || INITIAL_ASSIGNMENTS,
+        attendance: parsed.attendance || INITIAL_ATTENDANCE,
+        documents: parsed.documents || INITIAL_DOCUMENTS,
+        studyTasks: parsed.studyTasks || INITIAL_STUDY_TASKS,
+        events: parsed.events || INITIAL_EVENTS,
+        notifications: parsed.notifications || INITIAL_NOTIFICATIONS,
+      };
+    }
+  } catch {
+    // Ignore corrupted storage
+  }
+
+  return {
+    isAuthenticated: false,
+    user: INITIAL_STUDENT_PROFILE,
+    settings: DEFAULT_SETTINGS,
+    assignments: INITIAL_ASSIGNMENTS,
+    attendance: INITIAL_ATTENDANCE,
+    documents: INITIAL_DOCUMENTS,
+    studyTasks: INITIAL_STUDY_TASKS,
+    events: INITIAL_EVENTS,
+    notifications: INITIAL_NOTIFICATIONS,
+  };
+}
+
+interface AppContextValue {
+  isAuthenticated: boolean;
+  user: StudentProfile;
+  settings: UserSettings;
+  assignments: Assignment[];
+  examinations: Examination[];
+  attendance: AttendanceSubject[];
+  timetable: TimetableSlot[];
+  documents: CampusDocument[];
+  documentInsights: DocumentInsight[];
+  studyTasks: StudyTask[];
+  subjectGoals: SubjectGoal[];
+  events: CampusEvent[];
+  notifications: NotificationItem[];
+  unreadCount: number;
+  toasts: ToastMessage[];
+  loginSuccess: (profile: StudentProfile) => void;
+  logout: () => void;
+  updateProfile: (updated: Partial<StudentProfile>) => void;
+  updateSettings: (updated: Partial<UserSettings>) => void;
+  toggleTheme: () => void;
+  toggleAssignmentStatus: (id: string) => void;
+  toggleStudyTask: (id: string) => void;
+  addStudyTasks: (newTasks: StudyTask[]) => void;
+  adjustSubjectAttendance: (id: string, deltaAttended: number, deltaTotal: number) => void;
+  addDocument: (doc: CampusDocument) => void;
+  toggleEventRegistration: (id: string) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  addToast: (toast: Omit<ToastMessage, 'id'>) => void;
+  dismissToast: (id: string) => void;
+  resetDemoData: () => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [initial] = useState<PersistedState>(() => loadInitialState());
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initial.isAuthenticated);
+  const [user, setUser] = useState<StudentProfile>(initial.user);
+  const [settings, setSettings] = useState<UserSettings>(initial.settings);
+  const [assignments, setAssignments] = useState<Assignment[]>(initial.assignments);
+  const [examinations] = useState<Examination[]>(INITIAL_EXAMINATIONS);
+  const [attendance, setAttendance] = useState<AttendanceSubject[]>(initial.attendance);
+  const [timetable] = useState<TimetableSlot[]>(INITIAL_TIMETABLE);
+  const [documents, setDocuments] = useState<CampusDocument[]>(initial.documents);
+  const [documentInsights] = useState<DocumentInsight[]>(INITIAL_DOCUMENT_INSIGHTS);
+  const [studyTasks, setStudyTasks] = useState<StudyTask[]>(initial.studyTasks);
+  const [subjectGoals] = useState<SubjectGoal[]>(INITIAL_SUBJECT_GOALS);
+  const [events, setEvents] = useState<CampusEvent[]>(initial.events);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(initial.notifications);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+
+    if (settings.reducedMotion) {
+      root.classList.add('reduced-motion');
+    } else {
+      root.classList.remove('reduced-motion');
+    }
+
+    if (settings.highContrast) {
+      root.classList.add('high-contrast');
+    } else {
+      root.classList.remove('high-contrast');
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    try {
+      const payload: PersistedState = {
+        isAuthenticated,
+        user,
+        settings,
+        assignments,
+        attendance,
+        documents,
+        studyTasks,
+        events,
+        notifications,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [isAuthenticated, user, settings, assignments, attendance, documents, studyTasks, events, notifications]);
+
+  const addToast = (toast: Omit<ToastMessage, 'id'>) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { ...toast, id }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3800);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const loginSuccess = (profile: StudentProfile) => {
+    setUser(profile);
+    setIsAuthenticated(true);
+    localStorage.setItem('cc_demo_token', 'demo-session-token');
+    addToast({
+      type: 'success',
+      title: `Welcome back, ${profile.name.split(' ')[0]}`,
+      description: 'Signed in to Campus Copilot Demo Workspace.',
+    });
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('cc_demo_token');
+    addToast({
+      type: 'info',
+      title: 'Signed out',
+      description: 'Your demo session has been closed.',
+    });
+  };
+
+  const updateProfile = (updated: Partial<StudentProfile>) => {
+    setUser((prev) => ({ ...prev, ...updated }));
+    addToast({
+      type: 'success',
+      title: 'Profile updated',
+      description: 'Student details saved locally.',
+    });
+  };
+
+  const updateSettings = (updated: Partial<UserSettings>) => {
+    setSettings((prev) => ({ ...prev, ...updated }));
+  };
+
+  const toggleTheme = () => {
+    setSettings((prev) => ({
+      ...prev,
+      theme: prev.theme === 'dark' ? 'light' : 'dark',
+    }));
+  };
+
+  const toggleAssignmentStatus = (id: string) => {
+    setAssignments((prev) =>
+      prev.map((a) => {
+        if (a.id !== id) return a;
+        const nextStatus = a.status === 'completed' ? 'pending' : 'completed';
+        return { ...a, status: nextStatus };
+      })
+    );
+  };
+
+  const toggleStudyTask = (id: string) => {
+    setStudyTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+    );
+  };
+
+  const addStudyTasks = (newTasks: StudyTask[]) => {
+    setStudyTasks((prev) => [...newTasks, ...prev]);
+  };
+
+  const adjustSubjectAttendance = (id: string, deltaAttended: number, deltaTotal: number) => {
+    setAttendance((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextTotal = Math.max(1, item.total + deltaTotal);
+        const nextAttended = Math.max(0, Math.min(nextTotal, item.attended + deltaAttended));
+        return { ...item, attended: nextAttended, total: nextTotal };
+      })
+    );
+  };
+
+  const addDocument = (doc: CampusDocument) => {
+    setDocuments((prev) => [doc, ...prev]);
+  };
+
+  const toggleEventRegistration = (id: string) => {
+    setEvents((prev) =>
+      prev.map((evt) => {
+        if (evt.id !== id) return evt;
+        const nextReg = !evt.registered;
+        return {
+          ...evt,
+          registered: nextReg,
+          seatsLeft: nextReg ? Math.max(0, evt.seatsLeft - 1) : evt.seatsLeft + 1,
+        };
+      })
+    );
+  };
+
+  const markNotificationRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n))
+    );
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    addToast({
+      type: 'success',
+      title: 'All notifications marked as read',
+    });
+  };
+
+  const resetDemoData = () => {
+    setAssignments(INITIAL_ASSIGNMENTS);
+    setAttendance(INITIAL_ATTENDANCE);
+    setDocuments(INITIAL_DOCUMENTS);
+    setStudyTasks(INITIAL_STUDY_TASKS);
+    setEvents(INITIAL_EVENTS);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setSettings(DEFAULT_SETTINGS);
+    addToast({
+      type: 'info',
+      title: 'Demo workspace reset',
+      description: 'Sample academic records restored to default values.',
+    });
+  };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  return (
+    <AppContext.Provider
+      value={{
+        isAuthenticated,
+        user,
+        settings,
+        assignments,
+        examinations,
+        attendance,
+        timetable,
+        documents,
+        documentInsights,
+        studyTasks,
+        subjectGoals,
+        events,
+        notifications,
+        unreadCount,
+        toasts,
+        loginSuccess,
+        logout,
+        updateProfile,
+        updateSettings,
+        toggleTheme,
+        toggleAssignmentStatus,
+        toggleStudyTask,
+        addStudyTasks,
+        adjustSubjectAttendance,
+        addDocument,
+        toggleEventRegistration,
+        markNotificationRead,
+        markAllNotificationsRead,
+        addToast,
+        dismissToast,
+        resetDemoData,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) {
+    throw new Error('useApp must be used within AppProvider');
+  }
+  return ctx;
+}

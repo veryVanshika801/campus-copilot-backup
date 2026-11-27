@@ -79,16 +79,16 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <AuthLayout subtitle="Create your academic workspace with your USN to unify documents, attendance, and study schedules.">
-      <div className="rounded-2xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-7 sm:p-8">
+    <AuthLayout subtitle="Create your CampusOrbit workspace with your USN to unify documents, attendance, and study schedules.">
+      <div className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-7 sm:p-8">
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FF8A00] mb-2">
+          <p className="text-eyebrow text-[#FF8A00] mb-2">
             USN Onboarding (Demo Mode)
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827] dark:text-[#F8F8F6]">
-            Create Your Account
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#F8F6F0]">
+            Create Your <span className="italic text-[#FF8A00]">Account</span>
           </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
             Register your academic profile using your University Seat Number.
           </p>
         </div>
@@ -127,7 +127,7 @@ export const Signup: React.FC = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="signup-department"
-                className="block text-sm font-medium text-[#111827] dark:text-[#F8F8F6]"
+                className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
               >
                 Department
               </label>
@@ -135,7 +135,7 @@ export const Signup: React.FC = () => {
                 id="signup-department"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] text-[#111827] dark:text-[#F8F8F6] focus:border-[#FF8A00] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#2A2F3A] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] focus:border-[#FF8A00] focus:outline-none"
               >
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
@@ -148,7 +148,7 @@ export const Signup: React.FC = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="signup-semester"
-                className="block text-sm font-medium text-[#111827] dark:text-[#F8F8F6]"
+                className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
               >
                 Semester
               </label>
@@ -156,7 +156,7 @@ export const Signup: React.FC = () => {
                 id="signup-semester"
                 value={semester}
                 onChange={(e) => setSemester(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] text-[#111827] dark:text-[#F8F8F6] focus:border-[#FF8A00] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#2A2F3A] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] focus:border-[#FF8A00] focus:outline-none"
               >
                 {SEMESTERS.map((sem) => (
                   <option key={sem} value={sem}>
@@ -179,7 +179,7 @@ export const Signup: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 text-[#6B7280] hover:text-[#111827] dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -200,11 +200,11 @@ export const Signup: React.FC = () => {
           />
 
           <PrimaryButton type="submit" fullWidth size="lg" loading={loading} className="mt-2">
-            CREATE ACCOUNT
+            Create Account
           </PrimaryButton>
         </form>
 
-        <p className="text-center text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-5">
+        <p className="text-center text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-5">
           Already have an account?{' '}
           <Link to="/login" className="font-semibold text-[#FF8A00] hover:underline">
             Sign in

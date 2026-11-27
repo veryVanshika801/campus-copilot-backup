@@ -42,7 +42,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     <div
       className={`flex items-start justify-between gap-4 p-5 rounded-xl border transition-colors ${
         item.read
-          ? 'border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C]'
+          ? 'border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D]'
           : 'border-[#FF8A00]/45 bg-[#FFFBF5] dark:bg-[#191612]'
       }`}
     >
@@ -51,8 +51,8 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
-            <span className="font-semibold text-[#111827] dark:text-[#F8F8F6]">
+          <div className="flex flex-wrap items-center gap-2 text-meta text-[#6B7280] dark:text-[#9CA3AF] mb-1">
+            <span className="font-semibold text-[#171717] dark:text-[#F8F6F0]">
               {item.category}
             </span>
             <span aria-hidden="true">·</span>
@@ -64,17 +64,17 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
               </>
             )}
           </div>
-          <h3 className="font-display text-sm font-bold text-[#111827] dark:text-[#F8F8F6]">
+          <h3 className="font-display text-lg font-semibold text-[#171717] dark:text-[#F8F6F0]">
             {item.title}
           </h3>
-          <p className="text-sm text-[#374151] dark:text-[#D1D5DB] mt-1 leading-relaxed">
+          <p className="text-sm text-[#3F3F46] dark:text-[#D4D4D8] mt-1 leading-relaxed">
             {item.message}
           </p>
           {item.actionRoute && onOpen && (
             <button
               type="button"
               onClick={() => onOpen(item.actionRoute)}
-              className="mt-2.5 text-xs font-semibold text-[#FF8A00] hover:text-[#FF6A2A] hover:underline cursor-pointer"
+              className="mt-2.5 text-xs font-medium text-[#FF8A00] hover:text-[#FF6A2A] hover:underline cursor-pointer"
             >
               Open related view
             </button>
@@ -89,7 +89,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         aria-label={item.read ? 'Mark as unread' : 'Mark as read'}
         className={`p-2 rounded-lg border text-xs font-medium shrink-0 transition-colors cursor-pointer ${
           item.read
-            ? 'border-[#E7E7E2] dark:border-[#232730] text-[#6B7280] hover:text-[#111827] dark:hover:text-white'
+            ? 'border-[#E6E2D8] dark:border-[#242933] text-[#6B7280] hover:text-[#171717] dark:hover:text-white'
             : 'border-[#FF8A00]/40 bg-[#FF8A00]/10 text-[#FF8A00] hover:bg-[#FF8A00]/20'
         }`}
       >

@@ -63,8 +63,8 @@ export const Events: React.FC = () => {
               onClick={() => setSelectedCat(cat)}
               className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 selectedCat === cat
-                  ? 'bg-[#0F1115] dark:bg-white text-white dark:text-[#111827]'
-                  : 'bg-white dark:bg-[#13161C] border border-[#E7E7E2] dark:border-[#232730] text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
+                  ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
+                  : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
               }`}
             >
               {cat}
@@ -102,10 +102,10 @@ export const Events: React.FC = () => {
           {filteredEvents.map((evt) => (
             <article
               key={evt.id}
-              className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] overflow-hidden flex flex-col justify-between"
+              className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#0F1115]">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B0D10]">
                   <SafeImage
                     src={evt.imageUrl}
                     alt={evt.title}
@@ -120,11 +120,11 @@ export const Events: React.FC = () => {
                     <span className="font-mono-tabular">{evt.seatsLeft} seats left</span>
                   </div>
 
-                  <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6] leading-snug mb-2">
+                  <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-2">
                     {evt.title}
                   </h2>
 
-                  <p className="text-sm text-[#374151] dark:text-[#D1D5DB] leading-relaxed line-clamp-2 mb-4">
+                  <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed line-clamp-2 mb-4">
                     {evt.description}
                   </p>
 
@@ -143,11 +143,11 @@ export const Events: React.FC = () => {
                 </div>
               </div>
 
-              <div className="px-6 pb-5 pt-3.5 border-t border-[#E7E7E2] dark:border-[#232730] flex items-center justify-between gap-3">
+              <div className="px-6 pb-5 pt-3.5 border-t border-[#E6E2D8] dark:border-[#242933] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setDetailEvent(evt)}
-                  className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white cursor-pointer"
+                  className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white cursor-pointer"
                 >
                   View details
                 </button>
@@ -178,10 +178,10 @@ export const Events: React.FC = () => {
       >
         {detailEvent && (
           <div className="space-y-4">
-            <p className="text-sm text-[#374151] dark:text-[#D1D5DB] leading-relaxed">
+            <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed">
               {detailEvent.description}
             </p>
-            <div className="rounded-lg bg-[#F8F8F6] dark:bg-[#171A21] border border-[#E7E7E2] dark:border-[#232730] p-4 space-y-2 text-xs">
+            <div className="rounded-lg bg-[#F8F6F0] dark:bg-[#111318] border border-[#E6E2D8] dark:border-[#242933] p-4 space-y-2 text-xs">
               <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
                 <span>

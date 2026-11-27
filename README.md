@@ -1,16 +1,16 @@
-# Campus Copilot – Your Intelligent Campus Companion
+# CampusOrbit – Your Intelligent Campus Companion
 
 **Tagline:** *Your Campus. Your Universe.*  
-One intelligent companion for your entire academic journey.
+*The Future of Your Academic Universe* — One intelligent companion for your entire academic journey.
 
-Campus Copilot is an AI-powered college student assistance platform combining a cinematic obsidian-and-amber space identity with a high-clarity academic productivity workspace. Built with React, Vite, TypeScript, Tailwind CSS, Recharts, and Lucide Icons, it is architected to integrate seamlessly with a Python Flask + SQLite + Groq LLM + ChromaDB RAG backend.
+CampusOrbit is an AI-powered college student assistance platform combining an editorial cosmic black-and-amber space identity (`Cormorant Garamond` display typography paired with `Manrope` body copy) with a high-clarity academic productivity workspace. Built with React, Vite, TypeScript, Tailwind CSS, Recharts, and Lucide Icons—and accompanied by an independent Next.js App Router showcase in `nextjs-version/`—it is architected to integrate seamlessly with a Python Flask + SQLite + Groq LLM + ChromaDB RAG backend.
 
 ---
 
 ## Features
 
-- **Cinematic Landing Experience:** Full-screen space-inspired hero, collapsible dark vertical navigation sidebar, asymmetric feature bento grid, workflow breakdown, and interactive multi-agent specification preview.
-- **Split-Screen Authentication:** Dedicated login and signup flows with form validation, password visibility toggle, forgot-password modal, and isolated demo authentication ready for Flask session/JWT replacement.
+- **Cinematic Landing Experience:** Full-screen space-inspired hero with a rotating cosmic globe, orbital rings, collapsible dark vertical navigation sidebar, asymmetric feature bento grid, workflow breakdown, and interactive multi-agent specification preview.
+- **Split-Screen Authentication:** Dedicated login and signup flows with USN validation, password visibility toggle, forgot-password modal, and isolated demo authentication ready for Flask session/JWT replacement.
 - **Student Dashboard & Daily Briefing:** Prominent dark Daily Briefing card summarizing overdue labs, exam countdowns, attendance alerts, and today's classes alongside interactive Recharts visualizations.
 - **AI Academic Assistant:** Multi-thread conversation workspace with Markdown/table rendering, collapsible AI Agent Activity trace, verified RAG `SourceCitation` cards, suggested prompts, copy/regenerate actions, and file attachments (running in Demo Mock Mode until connected to Flask + Groq).
 - **Document Intelligence:** Drag-and-drop PDF upload, category filters, searchable document index, simulated PDF preview panel, and automated conflict detection across university circulars.
@@ -23,8 +23,10 @@ Campus Copilot is an AI-powered college student assistance platform combining a 
 
 ## Technology Stack
 
-- **Framework:** React 19 + Vite 8 + TypeScript
+- **Primary Workspace:** React 19 + Vite 8 + TypeScript
+- **Next.js Showcase (`nextjs-version/`):** Next.js 15 App Router + React 19 + TypeScript
 - **Routing:** React Router (`react-router-dom`)
+- **Typography:** Cormorant Garamond (editorial headings), Manrope (body & UI), JetBrains Mono (tabular figures & USNs)
 - **Styling:** Tailwind CSS v4 with semantic CSS variables and `@custom-variant dark`
 - **Charts:** Recharts
 - **Icons:** Lucide React
@@ -35,7 +37,8 @@ Campus Copilot is an AI-powered college student assistance platform combining a 
 ## Folder Structure
 
 ```text
-campus-copilot-frontend/
+campusorbit/
+├── nextjs-version/           # Independent Next.js App Router edition (port 3001)
 ├── public/
 │   └── favicon.svg
 ├── src/

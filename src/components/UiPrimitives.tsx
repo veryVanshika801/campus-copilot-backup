@@ -44,14 +44,14 @@ export const EmptyState: React.FC<{
   action?: React.ReactNode;
 }> = ({ title, description, action }) => {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[#E7E7E2] dark:border-[#232730] rounded-xl bg-white dark:bg-[#13161C]">
-      <div className="w-11 h-11 rounded-lg bg-[#F8F8F6] dark:bg-[#1C2029] flex items-center justify-center mb-3 text-[#6B7280] dark:text-[#9CA3AF]">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[#E6E2D8] dark:border-[#242933] rounded-xl bg-white dark:bg-[#15181D]">
+      <div className="w-11 h-11 rounded-lg bg-[#F8F6F0] dark:bg-[#1C2029] flex items-center justify-center mb-3 text-[#6B7280] dark:text-[#9CA3AF]">
         <Inbox className="w-5 h-5" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-base font-semibold text-[#111827] dark:text-[#F8F8F6] mb-1">
+      <h3 className="font-display text-lg font-semibold text-[#171717] dark:text-[#F8F6F0] mb-1.5">
         {title}
       </h3>
-      <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] max-w-md mb-4 leading-relaxed">
+      <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] max-w-md mb-5 leading-relaxed">
         {description}
       </p>
       {action}
@@ -78,14 +78,14 @@ export const SearchBar: React.FC<{
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#171A21] text-[#111827] dark:text-[#F8F8F6] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] focus:border-[#FF8A00] focus:outline-none transition-colors"
+        className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] focus:border-[#FF8A00] focus:outline-none transition-colors"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 p-1 text-[#6B7280] hover:text-[#111827] dark:hover:text-white cursor-pointer"
+          className="absolute right-2.5 p-1 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
@@ -115,17 +115,17 @@ export const FormInput: React.FC<FormInputProps> = ({
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[#111827] dark:text-[#F8F8F6]"
+        className="block text-[13px] font-medium tracking-[0.01em] text-[#171717] dark:text-[#F8F6F0]"
       >
         {label}
       </label>
       <div className="relative">
         <input
           id={inputId}
-          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg border bg-white dark:bg-[#171A21] text-[#111827] dark:text-[#F8F8F6] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] transition-colors focus:outline-none ${
+          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg border bg-white dark:bg-[#15181D] text-[#171717] dark:text-[#F8F6F0] placeholder:text-[#6B7280] dark:placeholder:text-[#9CA3AF] transition-colors focus:outline-none ${
             error
               ? 'border-[#E94F4F] focus:border-[#E94F4F]'
-              : 'border-[#E7E7E2] dark:border-[#2A2F3A] focus:border-[#FF8A00]'
+              : 'border-[#E6E2D8] dark:border-[#2A2F3A] focus:border-[#FF8A00]'
           } ${rightSlot ? 'pr-10' : ''} ${className}`}
           {...rest}
         />
@@ -134,7 +134,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         )}
       </div>
       {error && <p className="text-xs text-[#E94F4F] font-medium">{error}</p>}
-      {!error && hint && <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{hint}</p>}
+      {!error && hint && <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">{hint}</p>}
     </div>
   );
 };
@@ -156,7 +156,7 @@ export const StatusText: React.FC<{
   const { textClass, Icon } = config[tone];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${textClass}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.01em] whitespace-nowrap ${textClass}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
@@ -177,7 +177,7 @@ export const AttendanceProgressBar: React.FC<{
       : 'bg-[#E94F4F]';
 
   return (
-    <div className="relative w-full h-2.5 rounded-sm bg-[#E7E7E2] dark:bg-[#232730] overflow-hidden">
+    <div className="relative w-full h-2.5 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
       <div
         className={`h-full transition-all duration-500 ease-out ${barColor}`}
         style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
@@ -185,7 +185,7 @@ export const AttendanceProgressBar: React.FC<{
       <div
         aria-hidden="true"
         title={`${threshold}% required threshold`}
-        className="absolute top-0 bottom-0 w-0.5 bg-[#111827]/70 dark:bg-white/75"
+        className="absolute top-0 bottom-0 w-0.5 bg-[#171717]/70 dark:bg-white/75"
         style={{ left: `${Math.min(99, Math.max(1, threshold))}%` }}
       />
     </div>

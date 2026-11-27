@@ -44,13 +44,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
 
   return (
     <>
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 mb-7 border-b border-[#E7E7E2] dark:border-[#232730]">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 mb-8 border-b border-[#E6E2D8] dark:border-[#242933]">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111827] dark:text-[#F8F8F6] text-balance leading-tight">
+          <h1 className="heading-page text-[#171717] dark:text-[#F8F6F0] text-balance">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
+            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-2 leading-relaxed">
               {subtitle}
             </p>
           )}
@@ -63,7 +63,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search campus workspace"
-            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] text-sm text-[#6B7280] dark:text-[#9CA3AF] hover:border-[#FF8A00]/65 hover:text-[#111827] dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:border-[#FF8A00]/65 hover:text-[#171717] dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
             <span className="hidden md:inline">Search...</span>
@@ -73,7 +73,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
             type="button"
             onClick={toggleTheme}
             aria-label={settings.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="w-10 h-10 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] flex items-center justify-center text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] flex items-center justify-center text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
           >
             {settings.theme === 'dark' ? (
               <Sun className="w-4 h-4 text-[#F4B740]" aria-hidden="true" />
@@ -86,11 +86,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
             type="button"
             onClick={() => navigate('/notifications')}
             aria-label={`Notifications (${unreadCount} unread)`}
-            className="relative w-10 h-10 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] flex items-center justify-center text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
+            className="relative w-10 h-10 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] flex items-center justify-center text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-md bg-[#FF8A00] text-white font-mono-tabular text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-md bg-[#FF8A00] text-white font-mono-tabular text-[10px] font-semibold flex items-center justify-center">
                 {unreadCount}
               </span>
             )}
@@ -100,7 +100,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
             type="button"
             onClick={() => navigate('/settings')}
             aria-label="Open settings"
-            className="w-10 h-10 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] flex items-center justify-center text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] flex items-center justify-center text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -110,7 +110,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
             onClick={() => navigate('/profile')}
             aria-label={`Open profile for USN ${user.usn}`}
             title={`${user.name} · USN ${user.usn}`}
-            className="w-10 h-10 rounded-lg overflow-hidden border border-[#E7E7E2] dark:border-[#232730] hover:border-[#FF8A00] transition-colors shrink-0 cursor-pointer"
+            className="w-10 h-10 rounded-lg overflow-hidden border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00] transition-colors shrink-0 cursor-pointer"
           >
             <SafeImage
               src={user.avatarUrl}
@@ -153,12 +153,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action 
                   setQuery('');
                   navigate(res.route);
                 }}
-                className="w-full text-left flex items-center justify-between gap-3 p-3 rounded-lg border border-[#E7E7E2] dark:border-[#232730] hover:border-[#FF8A00] transition-colors cursor-pointer"
+                className="w-full text-left flex items-center justify-between gap-3 p-3 rounded-lg border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00] transition-colors cursor-pointer"
               >
-                <span className="text-sm font-medium text-[#111827] dark:text-[#F8F8F6] truncate">
+                <span className="text-sm font-medium text-[#171717] dark:text-[#F8F6F0] truncate">
                   {res.title}
                 </span>
-                <span className="text-xs font-semibold text-[#FF8A00] shrink-0">{res.kind}</span>
+                <span className="text-xs font-medium text-[#FF8A00] shrink-0">{res.kind}</span>
               </button>
             ))
           )}

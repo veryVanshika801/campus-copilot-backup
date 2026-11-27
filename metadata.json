@@ -1,6 +1,6 @@
 {
-  "name": "Campus Copilot",
-  "description": "Campus Copilot – Your Intelligent Campus Companion. An AI-powered student productivity platform with a cosmic editorial interface.",
+  "name": "CampusOrbit",
+  "description": "CampusOrbit – Your Intelligent Campus Companion. An AI-powered student productivity platform with a cosmic editorial interface.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

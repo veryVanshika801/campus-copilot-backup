@@ -1,5 +1,5 @@
-import { CampusCopilotDemo } from '../components/CampusCopilotDemo';
+import { CampusOrbitDemo } from '../components/CampusCopilotDemo';
 
 export default function HomePage() {
-  return <CampusCopilotDemo />;
+  return <CampusOrbitDemo />;
 }

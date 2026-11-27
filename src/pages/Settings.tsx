@@ -34,12 +34,12 @@ export const Settings: React.FC = () => {
       />
 
       <div className="max-w-3xl space-y-6">
-        <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
-          <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6] mb-1">
+        <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
+          <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-1">
             Appearance &amp; Theme
           </h2>
-          <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-5">
-            Switch between the clean off-white workspace and cosmic dark mode.
+          <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mb-5">
+            Switch between the clean ivory workspace and cosmic dark mode.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -49,16 +49,16 @@ export const Settings: React.FC = () => {
               className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                 settings.theme === 'light'
                   ? 'border-[#FF8A00] bg-[#FFF8F0]'
-                  : 'border-[#E7E7E2] dark:border-[#232730]'
+                  : 'border-[#E6E2D8] dark:border-[#242933]'
               }`}
             >
               <Sun className="w-5 h-5 text-[#FF8A00] shrink-0" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-[#111827] dark:text-white">
+                <div className="text-sm font-semibold text-[#171717] dark:text-white">
                   Light Mode
                 </div>
                 <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                  High-contrast off-white surfaces
+                  High-contrast ivory surfaces
                 </div>
               </div>
             </button>
@@ -69,12 +69,12 @@ export const Settings: React.FC = () => {
               className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                 settings.theme === 'dark'
                   ? 'border-[#FF8A00] bg-[#1C1712]'
-                  : 'border-[#E7E7E2] dark:border-[#232730]'
+                  : 'border-[#E6E2D8] dark:border-[#242933]'
               }`}
             >
               <Moon className="w-5 h-5 text-[#F4B740] shrink-0" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-[#111827] dark:text-white">
+                <div className="text-sm font-semibold text-[#171717] dark:text-white">
                   Dark Mode
                 </div>
                 <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
@@ -85,11 +85,11 @@ export const Settings: React.FC = () => {
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
-          <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6] mb-4">
+        <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
+          <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-4">
             Notification Preferences
           </h2>
-          <div className="divide-y divide-[#E7E7E2] dark:divide-[#232730]">
+          <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
             {[
               {
                 key: 'attendanceWarnings' as const,
@@ -117,7 +117,7 @@ export const Settings: React.FC = () => {
                 className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
               >
                 <div>
-                  <div className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                  <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
                     {pref.title}
                   </div>
                   <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
@@ -136,14 +136,14 @@ export const Settings: React.FC = () => {
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
-          <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6] mb-4">
+        <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
+          <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0] mb-4">
             Accessibility Settings
           </h2>
-          <div className="divide-y divide-[#E7E7E2] dark:divide-[#232730]">
+          <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
             <div className="pb-4 flex items-center justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
                   Reduced Motion
                 </div>
                 <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
@@ -161,7 +161,7 @@ export const Settings: React.FC = () => {
 
             <div className="pt-4 flex items-center justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
                   High Contrast Borders
                 </div>
                 <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
@@ -179,23 +179,23 @@ export const Settings: React.FC = () => {
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6 space-y-5">
+        <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6 space-y-5">
           <div className="flex items-start gap-3">
             <Server className="w-5 h-5 text-[#FF8A00] mt-0.5 shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="font-display text-xl font-semibold text-[#171717] dark:text-[#F8F6F0]">
                 Python Flask Backend Configuration
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                 Configured via <code className="font-mono">VITE_API_BASE_URL</code>:{' '}
-                <span className="font-mono text-[#111827] dark:text-white">
+                <span className="font-mono text-[#171717] dark:text-white">
                   {API_CONFIG.baseUrl || 'Not set (Demo Mock Mode)'}
                 </span>
               </p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E7E7E2] dark:border-[#232730] flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#E6E2D8] dark:border-[#242933] flex flex-wrap items-center justify-between gap-3">
             <SecondaryButton onClick={resetDemoData}>
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               <span>Reset Demo Data</span>
@@ -216,7 +216,7 @@ export const Settings: React.FC = () => {
           logout();
           navigate('/login');
         }}
-        title="Sign out of Campus Copilot?"
+        title="Sign out of CampusOrbit?"
         message="You will be returned to the login screen."
         confirmLabel="Logout"
       />

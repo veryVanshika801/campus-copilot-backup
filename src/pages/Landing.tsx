@@ -23,14 +23,14 @@ const FEATURES = [
     num: '01',
     title: 'Document Intelligence & Conflict Detection',
     description:
-      'Upload semester exam notices, circulars, and syllabi. Campus Copilot extracts dates, flags overlapping viva or exam slots, and highlights policy exceptions.',
+      'Upload semester exam notices, circulars, and syllabi. CampusOrbit extracts dates, flags overlapping viva or exam slots, and highlights policy exceptions.',
     metric: 'Cross-checks multi-page PDFs in seconds',
     icon: FileSearch,
     span: 'lg:col-span-2',
   },
   {
     num: '02',
-    title: 'Citation-Backed AI Copilot',
+    title: 'Citation-Backed AI Assistant',
     description:
       'Ask natural questions about attendance rules, pending labs, or exam venues and receive structured answers linked to exact page excerpts.',
     metric: 'Every answer grounded in campus circulars',
@@ -147,10 +147,10 @@ export const Landing: React.FC = () => {
 
   return (
     <PublicLayout activeSection={activeSection} onSelectSection={scrollToSection}>
-      {/* SECTION 1: CINEMATIC FULL-SCREEN SPACE HERO WITH ROTATING EARTH */}
+      {/* SECTION 1: CINEMATIC EDITORIAL COSMIC HERO */}
       <section
         id="home"
-        className="relative min-h-[calc(100vh-3.5rem)] lg:min-h-screen flex flex-col justify-between bg-[#090B0E] text-white overflow-hidden"
+        className="relative min-h-[calc(100vh-3.5rem)] lg:min-h-screen flex flex-col justify-between bg-[#0B0D10] text-white overflow-hidden"
       >
         {/* Animated Rotating Earth, Orbital Rings, Satellites & Twinkling Stars */}
         <CosmicEarthVisual />
@@ -158,7 +158,7 @@ export const Landing: React.FC = () => {
         {/* Readability Gradient Scrim behind left editorial column */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#090B0E]/95 via-[#090B0E]/72 to-transparent pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0D10]/95 via-[#0B0D10]/76 to-transparent pointer-events-none"
         />
 
         {/* Top editorial eyebrow bar */}
@@ -168,8 +168,8 @@ export const Landing: React.FC = () => {
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-8 sm:pt-12 flex items-center justify-between gap-6"
         >
-          <div className="text-xs font-semibold tracking-[0.2em] text-[#F4B740] uppercase">
-            THE FUTURE OF CAMPUS LIFE
+          <div className="text-eyebrow text-[#F4B740]">
+            THE FUTURE OF YOUR ACADEMIC UNIVERSE
           </div>
           <button
             type="button"
@@ -182,28 +182,28 @@ export const Landing: React.FC = () => {
         </motion.div>
 
         {/* Hero Main Content */}
-        <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-12">
+        <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-14 sm:py-16">
           <div className="max-w-2xl">
             <motion.h1
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="font-display text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight leading-[1.06] text-balance mb-6"
+              className="heading-hero text-white text-balance mb-7"
             >
               YOUR CAMPUS.
               <br />
-              YOUR <span className="text-[#FF8A00]">UNIVERSE.</span>
+              YOUR <span className="italic font-semibold text-[#FF8A00]">UNIVERSE.</span>
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="text-base sm:text-lg text-white/85 leading-relaxed max-w-xl mb-9"
+              className="text-base sm:text-[17px] text-white/80 leading-[1.7] max-w-xl mb-10"
             >
-              Meet Campus Copilot – your intelligent academic companion. Manage your studies,
+              Meet CampusOrbit – your intelligent academic companion. Manage your studies,
               understand college documents, track deadlines and experience a smarter campus
-              journey, all from one platform.
+              journey, all from one calm, unified platform.
             </motion.p>
 
             <motion.div
@@ -215,18 +215,18 @@ export const Landing: React.FC = () => {
               <PrimaryButton
                 size="lg"
                 onClick={() => navigate('/login')}
-                className="px-7 tracking-wide"
+                className="px-7"
               >
-                <span>GET STARTED</span>
+                <span>Get Started</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </PrimaryButton>
 
               <button
                 type="button"
                 onClick={() => scrollToSection('features')}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-semibold tracking-wide text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                className="font-sans-ui inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
               >
-                EXPLORE FEATURES
+                Explore Features
               </button>
             </motion.div>
           </div>
@@ -239,7 +239,7 @@ export const Landing: React.FC = () => {
           transition={{ duration: 0.5, delay: 0.32 }}
           className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-t border-white/10 pt-6"
         >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/75">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-meta text-white/75">
             <span>One intelligent companion for your entire academic journey</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="text-[#F4B740]">Built for Flask, Groq &amp; ChromaDB integration</span>
@@ -258,16 +258,17 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* SECTION 2: FEATURES BENTO GRID */}
-      <section id="features" className="bg-[#F8F8F6] text-[#111827] py-20 sm:py-24 px-6 sm:px-10">
+      <section id="features" className="bg-[#F8F6F0] text-[#171717] py-24 sm:py-28 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#E7E7E2]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#E6E2D8]">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-3">
+              <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Platform Capabilities</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-                Every academic workflow, unified in one intelligent workspace.
+              <h2 className="heading-section text-balance">
+                Every academic workflow, unified in one{' '}
+                <span className="italic text-[#FF8A00]">intelligent</span> workspace.
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#6B7280] max-w-md leading-relaxed">
@@ -286,23 +287,23 @@ export const Landing: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-xl border border-[#E7E7E2] bg-white p-7 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
+                  className={`rounded-xl border border-[#E6E2D8] bg-white p-7 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-6">
                       <span className="font-mono-tabular text-xs font-semibold text-[#6B7280]">
                         {feat.num}
                       </span>
-                      <div className="w-10 h-10 rounded-lg bg-[#F8F8F6] border border-[#E7E7E2] flex items-center justify-center text-[#FF8A00]">
+                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00]">
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
                     </div>
-                    <h3 className="font-display text-xl font-bold tracking-tight text-[#111827] mb-2.5">
+                    <h3 className="font-display text-2xl font-semibold tracking-tight text-[#171717] mb-3">
                       {feat.title}
                     </h3>
-                    <p className="text-sm text-[#374151] leading-relaxed">{feat.description}</p>
+                    <p className="text-sm text-[#3F3F46] leading-relaxed">{feat.description}</p>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-[#E7E7E2] text-xs font-medium text-[#6B7280]">
+                  <div className="mt-7 pt-4 border-t border-[#E6E2D8] text-meta font-medium text-[#6B7280]">
                     {feat.metric}
                   </div>
                 </motion.article>
@@ -315,20 +316,21 @@ export const Landing: React.FC = () => {
       {/* SECTION 3: HOW IT WORKS */}
       <section
         id="how-it-works"
-        className="bg-white text-[#111827] py-20 sm:py-24 px-6 sm:px-10 border-t border-[#E7E7E2]"
+        className="bg-white text-[#171717] py-24 sm:py-28 px-6 sm:px-10 border-t border-[#E6E2D8]"
       >
         <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-3">
+          <div className="max-w-2xl mb-14">
+            <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
               <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               <span>How It Works</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-              From scattered PDF circulars to clear daily decisions.
+            <h2 className="heading-section text-balance">
+              From scattered PDF circulars to{' '}
+              <span className="italic text-[#FF8A00]">clear daily</span> decisions.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-9">
             {WORKFLOW_STEPS.map((item, idx) => (
               <motion.div
                 key={item.step}
@@ -336,15 +338,15 @@ export const Landing: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.35, delay: idx * 0.08 }}
-                className="pt-6 border-t-2 border-[#111827]"
+                className="pt-7 border-t-2 border-[#171717]"
               >
-                <div className="font-mono-tabular text-sm font-bold text-[#FF8A00] mb-3">
-                  Step {item.step}
+                <div className="font-mono-tabular text-xs font-semibold tracking-wider text-[#FF8A00] mb-3">
+                  STEP {item.step}
                 </div>
-                <h3 className="font-display text-xl font-bold text-[#111827] mb-2.5">
+                <h3 className="font-display text-2xl font-semibold text-[#171717] mb-3">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[#374151] leading-relaxed">{item.detail}</p>
+                <p className="text-sm text-[#3F3F46] leading-relaxed">{item.detail}</p>
               </motion.div>
             ))}
           </div>
@@ -352,26 +354,27 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* SECTION 4: AI AGENTS INTERACTIVE ARCHITECTURE */}
-      <section id="ai-agents" className="bg-[#0F1115] text-white py-20 sm:py-24 px-6 sm:px-10">
+      <section id="ai-agents" className="bg-[#0B0D10] text-white py-24 sm:py-28 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#232730]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-8 border-b border-[#242933]">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#F4B740] uppercase mb-3">
+              <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740] mb-3">
                 <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Multi-Agent Intelligence</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-                Purpose-built agents that verify instead of guessing.
+              <h2 className="heading-section text-balance">
+                Purpose-built agents that{' '}
+                <span className="italic text-[#FF8A00]">verify</span> instead of guessing.
               </h2>
             </div>
             <p className="text-sm text-white/75 max-w-md leading-relaxed">
-              Select an agent below to inspect how Campus Copilot separates document RAG retrieval
+              Select an agent below to inspect how CampusOrbit separates document RAG retrieval
               from deterministic academic math.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 space-y-2.5">
+            <div className="lg:col-span-5 space-y-3">
               {AGENTS.map((agent, index) => {
                 const active = index === selectedAgentIdx;
                 return (
@@ -379,14 +382,14 @@ export const Landing: React.FC = () => {
                     key={agent.name}
                     type="button"
                     onClick={() => setSelectedAgentIdx(index)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 cursor-pointer ${
+                    className={`w-full text-left p-4 sm:p-5 rounded-xl border transition-all duration-150 cursor-pointer ${
                       active
-                        ? 'bg-[#171A21] border-[#FF8A00] text-white shadow-[0_0_16px_rgba(255,138,0,0.12)]'
-                        : 'bg-[#13161C] border-[#232730] text-white/75 hover:border-white/30 hover:text-white'
+                        ? 'bg-[#15181D] border-[#FF8A00] text-white shadow-[0_0_16px_rgba(255,138,0,0.12)]'
+                        : 'bg-[#111318] border-[#242933] text-white/75 hover:border-white/30 hover:text-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="font-display text-base font-semibold">{agent.name}</span>
+                      <span className="font-display text-xl font-semibold">{agent.name}</span>
                       <span className="font-mono-tabular text-xs text-[#FF8A00]">
                         0{index + 1}
                       </span>
@@ -396,25 +399,25 @@ export const Landing: React.FC = () => {
               })}
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-[#232730] bg-[#13161C] p-7 flex flex-col justify-between">
+            <div className="lg:col-span-7 rounded-xl border border-[#242933] bg-[#15181D] p-7 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#F4B740] mb-2">
+                <div className="text-eyebrow text-[#F4B740] mb-2">
                   Active Agent Specification
                 </div>
-                <h3 className="font-display text-2xl font-bold text-white mb-3">
+                <h3 className="font-display text-3xl font-semibold text-white mb-3">
                   {currentAgent.name}
                 </h3>
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
+                <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-7">
                   {currentAgent.role}
                 </p>
 
-                <div className="space-y-4 pt-5 border-t border-[#232730]">
+                <div className="space-y-4 pt-6 border-t border-[#242933]">
                   <div>
-                    <div className="text-xs font-medium text-white/60 mb-1">Sample Query</div>
+                    <div className="text-meta text-white/60 mb-1">Sample Query</div>
                     <p className="text-sm font-medium text-white">“{currentAgent.sampleQuery}”</p>
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-white/60 mb-1">Verified Outcome</div>
+                    <div className="text-meta text-white/60 mb-1">Verified Outcome</div>
                     <p className="text-sm text-[#2E9B6B] font-semibold">
                       {currentAgent.sampleOutcome}
                     </p>
@@ -422,8 +425,8 @@ export const Landing: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-8 pt-5 border-t border-[#232730] flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-white/65">
+              <div className="mt-8 pt-6 border-t border-[#242933] flex flex-wrap items-center justify-between gap-4">
+                <span className="text-meta text-white/65">
                   Interactive preview · Sign in with your USN to launch the workspace
                 </span>
                 <PrimaryButton size="sm" onClick={() => navigate('/login')}>
@@ -436,20 +439,21 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* SECTION 5: ABOUT & FINAL CONVERSION */}
-      <section id="about" className="bg-[#F8F8F6] text-[#111827] py-20 sm:py-24 px-6 sm:px-10">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section id="about" className="bg-[#F8F6F0] text-[#171717] py-24 sm:py-28 px-6 sm:px-10">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-3">
+            <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>About Campus Copilot</span>
+              <span>About CampusOrbit</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance mb-4">
-              Built for students navigating dense academic portals and last-minute notices.
+            <h2 className="heading-section text-balance mb-5">
+              Built for students navigating dense academic portals and{' '}
+              <span className="italic text-[#FF8A00]">last-minute</span> notices.
             </h2>
-            <p className="text-base text-[#374151] leading-relaxed mb-7">
-              Campus Copilot pairs a calm, high-contrast academic workspace with a decoupled REST
-              service layer engineered for Python Flask, SQLite, Groq LLM inference, and ChromaDB
-              vector retrieval.
+            <p className="text-base text-[#3F3F46] leading-relaxed mb-8 max-w-xl">
+              CampusOrbit pairs a calm, editorial academic workspace with a decoupled REST service
+              layer engineered for Python Flask, SQLite, Groq LLM inference, and ChromaDB vector
+              retrieval.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <PrimaryButton size="lg" onClick={() => navigate('/login')}>
@@ -463,35 +467,35 @@ export const Landing: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-              <div className="font-display text-3xl font-bold tabular-nums text-[#111827] mb-1">
+            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+              <div className="font-display text-4xl font-semibold tabular-nums text-[#171717] mb-1.5">
                 5
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
+              <div className="text-meta font-medium text-[#6B7280]">
                 Core academic modules unified
               </div>
             </div>
-            <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-              <div className="font-display text-3xl font-bold tabular-nums text-[#FF8A00] mb-1">
+            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+              <div className="font-display text-4xl font-semibold tabular-nums text-[#FF8A00] mb-1.5">
                 75%
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
+              <div className="text-meta font-medium text-[#6B7280]">
                 Automated attendance threshold tracking
               </div>
             </div>
-            <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-              <div className="font-display text-3xl font-bold tabular-nums text-[#111827] mb-1">
+            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+              <div className="font-display text-4xl font-semibold tabular-nums text-[#171717] mb-1.5">
                 100%
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
+              <div className="text-meta font-medium text-[#6B7280]">
                 Deterministic JS math for class skips
               </div>
             </div>
-            <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-              <div className="font-display text-3xl font-bold tabular-nums text-[#2E9B6B] mb-1">
+            <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+              <div className="font-display text-4xl font-semibold tabular-nums text-[#2E9B6B] mb-1.5">
                 11
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
+              <div className="text-meta font-medium text-[#6B7280]">
                 Flask REST API contracts ready
               </div>
             </div>
@@ -500,15 +504,15 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* QUIET FOOTER */}
-      <footer className="bg-[#0F1115] text-white border-t border-[#232730] py-10 px-6 sm:px-10">
+      <footer className="bg-[#0B0D10] text-white border-t border-[#242933] py-12 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2">
             <BrandLogo />
-            <p className="text-xs text-white/60">
-              Your Campus. Your Universe. · Intelligent Campus Companion Platform
+            <p className="text-meta text-white/60">
+              Your Campus. Your Universe. · CampusOrbit Academic Companion
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs text-white/75">
+          <div className="flex flex-wrap items-center gap-7 text-xs font-medium text-white/75">
             <button
               type="button"
               onClick={() => scrollToSection('features')}

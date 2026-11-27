@@ -208,7 +208,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addToast({
       type: 'success',
       title: `Welcome back, ${profile.name.split(' ')[0]}`,
-      description: 'Signed in to Campus Copilot Demo Workspace.',
+      description: 'Signed in to CampusOrbit Demo Workspace.',
     });
   };
 

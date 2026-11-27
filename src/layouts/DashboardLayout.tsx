@@ -10,7 +10,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] dark:bg-[#0B0D11] text-[#111827] dark:text-[#F8F8F6]">
+    <div className="min-h-screen bg-[#F8F6F0] dark:bg-[#0B0D10] text-[#171717] dark:text-[#F8F6F0]">
       <Sidebar
         mode="authenticated"
         collapsed={collapsed}
@@ -22,7 +22,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-[252px]'
         }`}
       >
-        <div className="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
           <PageTransition>{children}</PageTransition>
         </div>
       </main>

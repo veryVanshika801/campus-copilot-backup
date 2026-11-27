@@ -36,7 +36,7 @@ export const ToastContainer: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.18 }}
-              className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#232730] bg-[#0F1115] text-white p-4 shadow-lg"
+              className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#242933] bg-[#0B0D10] text-white p-4 shadow-lg"
             >
               <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`} aria-hidden="true" />
               <div className="flex-1 min-w-0">

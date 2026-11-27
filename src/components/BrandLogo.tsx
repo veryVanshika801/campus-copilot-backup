@@ -17,7 +17,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, darkText 
         className="shrink-0"
         aria-hidden="true"
       >
-        <rect width="64" height="64" rx="14" fill="#0F1115" stroke="#282C36" strokeWidth="2" />
+        <rect width="64" height="64" rx="14" fill="#0B0D10" stroke="#242933" strokeWidth="2" />
         <circle cx="32" cy="32" r="14" stroke="#FF8A00" strokeWidth="3.2" />
         <ellipse
           cx="32"
@@ -33,11 +33,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, darkText 
       </svg>
       {!compact && (
         <span
-          className={`font-display text-sm sm:text-[15px] font-bold tracking-tight whitespace-nowrap shrink-0 ${
-            darkText ? 'text-[#111827] dark:text-[#F8F8F6]' : 'text-white'
+          className={`font-display text-[21px] font-semibold tracking-tight leading-none whitespace-nowrap shrink-0 ${
+            darkText ? 'text-[#171717] dark:text-[#F8F6F0]' : 'text-white'
           }`}
         >
-          CAMPUS COPILOT
+          Campus<span className="italic text-[#FF8A00]">Orbit</span>
         </span>
       )}
     </div>

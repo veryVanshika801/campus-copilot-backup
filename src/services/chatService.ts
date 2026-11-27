@@ -177,7 +177,7 @@ Built around your **Dec 08 CS501 DBMS** paper and **Nov 28** assignment deadline
     : '';
 
   return {
-    content: `### Campus Copilot Summary (Demo Preview)
+    content: `### CampusOrbit Summary (Demo Preview)
 
 I checked your current Semester 5 records for **"${query.trim()}"**:
 
@@ -198,7 +198,7 @@ Ask about your *attendance breakdown*, *exam timetable*, *assignments due this w
     agentTrace: [
       { step: 'Query Received', detail: `Received natural language prompt`, status: 'done' },
       { step: 'Intent Identified', detail: 'General academic assistant routing', status: 'done' },
-      { step: 'Agent Selected', detail: 'Campus Copilot Router Agent (Demo Mode)', status: 'done' },
+      { step: 'Agent Selected', detail: 'CampusOrbit Router Agent (Demo Mode)', status: 'done' },
       { step: 'Documents Retrieved', detail: 'Scanned 5 indexed campus circulars', status: 'done' },
       { step: 'Response Generated', detail: 'Delivered simulated summary (ready for Flask + Groq)', status: 'done' },
     ],

@@ -60,8 +60,8 @@ export const Notifications: React.FC = () => {
               onClick={() => setFilter(cat)}
               className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 filter === cat
-                  ? 'bg-[#0F1115] dark:bg-white text-white dark:text-[#111827]'
-                  : 'bg-white dark:bg-[#13161C] border border-[#E7E7E2] dark:border-[#232730] text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
+                  ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
+                  : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
               }`}
             >
               {cat}
@@ -69,7 +69,7 @@ export const Notifications: React.FC = () => {
           ))}
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] cursor-pointer shrink-0">
+        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#3F3F46] dark:text-[#D1D5DB] cursor-pointer shrink-0">
           <input
             type="checkbox"
             checked={unreadOnly}

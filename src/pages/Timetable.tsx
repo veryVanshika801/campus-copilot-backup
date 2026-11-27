@@ -19,7 +19,7 @@ const COLOR_STYLES: Record<TimetableSlot['colorKey'], string> = {
   amber: 'border-[#F4B740]/40 bg-[#FFFDF5] dark:bg-[#1A1811]',
   green: 'border-[#2E9B6B]/35 bg-[#F4FBF7] dark:bg-[#111C17]',
   red: 'border-[#E94F4F]/35 bg-[#FFF6F6] dark:bg-[#1C1214]',
-  neutral: 'border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21]',
+  neutral: 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]',
 };
 
 export const Timetable: React.FC = () => {
@@ -53,13 +53,13 @@ export const Timetable: React.FC = () => {
           isCurrentClass
             ? 'border-[#FF8A00] ring-1 ring-[#FF8A00]/40 bg-[#FFF5EB] dark:bg-[#22170F]'
             : isFree
-            ? 'border-dashed border-[#D1D5DB] dark:border-[#2E3440] bg-[#F8F8F6]/60 dark:bg-transparent'
+            ? 'border-dashed border-[#D1D5DB] dark:border-[#2E3440] bg-[#F8F6F0]/60 dark:bg-transparent'
             : COLOR_STYLES[slot.colorKey]
         }`}
       >
         <div>
           <div className="flex items-center justify-between gap-2 text-[11px] mb-1.5">
-            <span className="font-mono-tabular font-semibold text-[#111827] dark:text-[#F8F8F6]">
+            <span className="font-mono-tabular font-semibold text-[#171717] dark:text-[#F8F6F0]">
               {slot.startTime} – {slot.endTime}
             </span>
             {isCurrentClass ? (
@@ -69,7 +69,7 @@ export const Timetable: React.FC = () => {
             )}
           </div>
 
-          <div className="font-display text-sm font-bold text-[#111827] dark:text-[#F8F8F6] leading-snug">
+          <div className="font-display text-base font-semibold text-[#171717] dark:text-[#F8F6F0] leading-snug">
             {slot.courseCode === 'FREE'
               ? slot.courseName
               : `${slot.courseCode} · ${slot.courseName}`}
@@ -98,18 +98,18 @@ export const Timetable: React.FC = () => {
       />
 
       {/* CONTROLS TOOLBAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-4">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => (viewMode === 'week' ? setWeekOffset((w) => w - 1) : shiftDay(-1))}
             aria-label={viewMode === 'week' ? 'Previous week' : 'Previous day'}
-            className="w-9 h-9 rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] flex items-center justify-center hover:border-[#FF8A00] shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg border border-[#E6E2D8] dark:border-[#242933] flex items-center justify-center hover:border-[#FF8A00] shrink-0 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
           <div className="px-2 min-w-0">
-            <div className="font-display text-sm font-bold text-[#111827] dark:text-[#F8F8F6] truncate">
+            <div className="font-display text-base font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
               {viewMode === 'week' ? weekLabel : `${selectedDay} Schedule`}
             </div>
           </div>
@@ -117,7 +117,7 @@ export const Timetable: React.FC = () => {
             type="button"
             onClick={() => (viewMode === 'week' ? setWeekOffset((w) => w + 1) : shiftDay(1))}
             aria-label={viewMode === 'week' ? 'Next week' : 'Next day'}
-            className="w-9 h-9 rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] flex items-center justify-center hover:border-[#FF8A00] shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg border border-[#E6E2D8] dark:border-[#242933] flex items-center justify-center hover:border-[#FF8A00] shrink-0 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -125,7 +125,7 @@ export const Timetable: React.FC = () => {
             <button
               type="button"
               onClick={() => setWeekOffset(0)}
-              className="text-xs font-semibold text-[#FF8A00] hover:underline ml-1 shrink-0 cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:underline ml-1 shrink-0 cursor-pointer"
             >
               Reset
             </button>
@@ -143,7 +143,7 @@ export const Timetable: React.FC = () => {
                   className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedDay === day
                       ? 'bg-[#FF8A00] text-white'
-                      : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white'
+                      : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white'
                   }`}
                 >
                   {day.slice(0, 3)}
@@ -152,13 +152,13 @@ export const Timetable: React.FC = () => {
             </div>
           )}
 
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F8F6] dark:bg-[#1A1E26] shrink-0">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F6F0] dark:bg-[#111318] shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('week')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
                 viewMode === 'week'
-                  ? 'bg-white dark:bg-[#13161C] text-[#111827] dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-[#15181D] text-[#171717] dark:text-white shadow-sm'
                   : 'text-[#6B7280] dark:text-[#9CA3AF]'
               }`}
             >
@@ -167,9 +167,9 @@ export const Timetable: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('day')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
                 viewMode === 'day'
-                  ? 'bg-white dark:bg-[#13161C] text-[#111827] dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-[#15181D] text-[#171717] dark:text-white shadow-sm'
                   : 'text-[#6B7280] dark:text-[#9CA3AF]'
               }`}
             >
@@ -189,18 +189,18 @@ export const Timetable: React.FC = () => {
             return (
               <section
                 key={day}
-                className={`rounded-xl border p-5 bg-white dark:bg-[#13161C] ${
+                className={`rounded-xl border p-5 bg-white dark:bg-[#15181D] ${
                   isToday
                     ? 'border-[#FF8A00]'
-                    : 'border-[#E7E7E2] dark:border-[#232730]'
+                    : 'border-[#E6E2D8] dark:border-[#242933]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[#E7E7E2] dark:border-[#232730]">
-                  <h2 className="font-display text-base font-bold text-[#111827] dark:text-[#F8F8F6]">
+                <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[#E6E2D8] dark:border-[#242933]">
+                  <h2 className="font-display text-xl font-semibold text-[#171717] dark:text-[#F8F6F0]">
                     {day}
                   </h2>
                   <span
-                    className={`text-xs font-semibold ${
+                    className={`text-xs font-medium ${
                       isToday ? 'text-[#FF8A00]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                     }`}
                   >
@@ -213,7 +213,7 @@ export const Timetable: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="max-w-2xl rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <div className="max-w-2xl rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="space-y-3.5">
             {timetable.filter((s) => s.day === selectedDay).map(renderSlotCard)}
           </div>

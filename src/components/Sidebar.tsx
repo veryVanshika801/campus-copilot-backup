@@ -129,12 +129,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => handleItemClick(item)}
           aria-current={active ? 'page' : undefined}
-          className={`w-full flex items-center gap-3 rounded-lg min-h-[42px] px-3 py-2 text-[13.5px] font-medium transition-all duration-150 whitespace-nowrap cursor-pointer ${
+          className={`font-sans-ui w-full flex items-center gap-3 rounded-lg min-h-[42px] px-3.5 py-2 text-[14px] font-medium tracking-[0.01em] transition-all duration-150 whitespace-nowrap cursor-pointer ${
             item.highlight
               ? 'bg-[#FF8A00] hover:bg-[#FF6A2A] text-white shadow-[0_4px_14px_rgba(255,138,0,0.22)]'
               : active
-              ? 'bg-[#1A1D24] text-white border border-[#FF8A00]/55 shadow-[0_0_16px_rgba(255,138,0,0.14)]'
-              : 'text-[#B3B8C4] hover:text-white hover:bg-white/[0.06] border border-transparent'
+              ? 'bg-[#15181D] text-white border border-[#FF8A00]/55 shadow-[0_0_16px_rgba(255,138,0,0.14)]'
+              : 'text-[#B4B9C4] hover:text-white hover:bg-white/[0.06] border border-transparent'
           } ${isCollapsed ? 'justify-center px-0' : ''}`}
         >
           <Icon
@@ -158,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {isCollapsed && (
           <div
             role="tooltip"
-            className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#171A21] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
+            className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-2.5 py-1.5 rounded-md bg-[#15181D] border border-[#2C313D] text-xs font-medium text-white whitespace-nowrap shadow-lg"
           >
             {item.label}
             {typeof item.badgeCount === 'number' && item.badgeCount > 0
@@ -174,10 +174,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const isCollapsed = collapsed && !isMobile;
 
     return (
-      <div className="flex flex-col h-full bg-[#0F1115] text-white border-r border-[#1F232C] select-none">
+      <div className="flex flex-col h-full bg-[#0B0D10] text-white border-r border-[#1C2029] select-none">
         {/* Top Brand + Collapse Control */}
         <div
-          className={`flex items-center h-16 px-4 border-b border-[#1F232C] shrink-0 ${
+          className={`flex items-center h-16 px-4 border-b border-[#1C2029] shrink-0 ${
             isCollapsed ? 'justify-center' : 'justify-between'
           }`}
         >
@@ -188,7 +188,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               navigate(mode === 'authenticated' ? '/dashboard' : '/');
             }}
             className="cursor-pointer rounded-md"
-            aria-label="Go to Campus Copilot home"
+            aria-label="Go to CampusOrbit home"
           >
             <BrandLogo compact={isCollapsed} />
           </button>
@@ -294,12 +294,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Mobile Compact Top Header Bar */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-[#0F1115] border-b border-[#1F232C] px-4 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-[#0B0D10] border-b border-[#1C2029] px-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => navigate(mode === 'authenticated' ? '/dashboard' : '/')}
           className="cursor-pointer"
-          aria-label="Campus Copilot home"
+          aria-label="CampusOrbit home"
         >
           <BrandLogo />
         </button>
@@ -372,7 +372,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           logout();
           navigate('/login');
         }}
-        title="Sign out of Campus Copilot?"
+        title="Sign out of CampusOrbit?"
         message="You will be returned to the login screen. Your local demo preferences remain saved in this browser."
         confirmLabel="Sign Out"
       />

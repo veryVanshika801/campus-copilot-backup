@@ -100,31 +100,31 @@ export const Dashboard: React.FC = () => {
   return (
     <DashboardLayout>
       <PageHeader
-        title={`Good morning, ${firstName}!`}
+        title={`Good morning, ${firstName}.`}
         subtitle={`USN ${user.usn} · ${user.department} · ${user.semester} · Friday, Nov 27, 2026`}
       />
 
       {/* COMPACT AI DAILY BRIEFING */}
       <section
         aria-labelledby="daily-briefing-heading"
-        className="rounded-2xl bg-[#0F1115] text-white border border-[#232730] p-6 sm:p-7 mb-7"
+        className="rounded-2xl bg-[#0B0D10] text-white border border-[#242933] p-6 sm:p-8 mb-8"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#F4B740] uppercase">
+          <div className="space-y-3 max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-eyebrow text-[#F4B740]">
               <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
               <span>Daily Briefing · USN {user.usn}</span>
             </div>
             <h2
               id="daily-briefing-heading"
-              className="font-display text-lg sm:text-xl font-bold tracking-tight text-balance leading-snug"
+              className="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-balance leading-[1.2]"
             >
               {overdueAssignments.length > 0
                 ? `${overdueAssignments.length} overdue lab, ${belowThresholdSubjects.length} attendance warning, and ${todayClasses.length} classes scheduled today.`
                 : `All systems nominal: ${pendingAssignments.length} active assignments and ${todayClasses.length} classes scheduled today.`}
             </h2>
-            <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-              Next examination: <strong className="text-white">{examinations[0]?.courseCode}</strong>{' '}
+            <p className="text-sm text-white/75 leading-relaxed">
+              Next examination: <strong className="font-semibold text-white">{examinations[0]?.courseCode}</strong>{' '}
               in {examinations[0]?.daysRemaining} days ({examinations[0]?.date}) ·{' '}
               {unreadCount} unread campus alerts.
             </p>
@@ -132,7 +132,7 @@ export const Dashboard: React.FC = () => {
 
           <div className="shrink-0">
             <PrimaryButton size="lg" onClick={() => navigate('/chat')}>
-              <span>Ask Campus Copilot</span>
+              <span>Ask CampusOrbit</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </PrimaryButton>
           </div>
@@ -190,20 +190,20 @@ export const Dashboard: React.FC = () => {
 
       {/* ATTENDANCE SUMMARY + UPCOMING CLASSES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
-        <section className="lg:col-span-7 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-7 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Attendance Summary
               </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+              <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                 USN {user.usn} · Dashed threshold at {settings.attendanceThreshold}%
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/attendance')}
-              className="text-xs font-semibold text-[#FF8A00] hover:text-[#FF6A2A] hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:text-[#FF6A2A] hover:underline whitespace-nowrap cursor-pointer"
             >
               Open calculator
             </button>
@@ -215,11 +215,11 @@ export const Dashboard: React.FC = () => {
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E7E7E2" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6E2D8" vertical={false} />
                   <XAxis
                     dataKey="code"
                     tick={{ fill: '#6B7280', fontSize: 12 }}
-                    axisLine={{ stroke: '#E7E7E2' }}
+                    axisLine={{ stroke: '#E6E2D8' }}
                     tickLine={false}
                   />
                   <YAxis
@@ -232,8 +232,8 @@ export const Dashboard: React.FC = () => {
                   <Tooltip
                     formatter={(value) => [`${value ?? 0}%`, 'Attendance']}
                     contentStyle={{
-                      backgroundColor: '#0F1115',
-                      borderColor: '#232730',
+                      backgroundColor: '#0B0D10',
+                      borderColor: '#242933',
                       borderRadius: '8px',
                       color: '#FFFFFF',
                       fontSize: '12px',
@@ -241,7 +241,7 @@ export const Dashboard: React.FC = () => {
                   />
                   <ReferenceLine
                     y={settings.attendanceThreshold}
-                    stroke="#111827"
+                    stroke="#171717"
                     strokeDasharray="4 4"
                   />
                   <Bar dataKey="percentage" radius={[6, 6, 0, 0]} maxBarSize={42}>
@@ -255,13 +255,13 @@ export const Dashboard: React.FC = () => {
           )}
         </section>
 
-        <section className="lg:col-span-5 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-5 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Upcoming Classes
               </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+              <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                 Today (Friday) · {todayClasses.length} academic sessions
               </p>
             </div>
@@ -286,12 +286,12 @@ export const Dashboard: React.FC = () => {
                     className={`flex items-center justify-between gap-4 p-3.5 rounded-lg border ${
                       isCurrent
                         ? 'border-[#FF8A00] bg-[#FFF8F0] dark:bg-[#1E1812]'
-                        : 'border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21]'
+                        : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
-                        <span className="font-mono-tabular font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                        <span className="font-mono-tabular font-semibold text-[#171717] dark:text-[#F8F6F0]">
                           {slot.startTime}–{slot.endTime}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -303,7 +303,7 @@ export const Dashboard: React.FC = () => {
                           </>
                         )}
                       </div>
-                      <div className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] truncate">
+                      <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
                         {slot.courseCode} · {slot.courseName}
                       </div>
                       <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
@@ -320,21 +320,21 @@ export const Dashboard: React.FC = () => {
 
       {/* ASSIGNMENTS + EXAMS & STUDY PROGRESS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
-        <section className="lg:col-span-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+            <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
               Pending Assignments
             </h2>
             <button
               type="button"
               onClick={() => navigate('/planner')}
-              className="text-xs font-semibold text-[#FF8A00] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:underline cursor-pointer"
             >
               Manage all
             </button>
           </div>
 
-          <div className="divide-y divide-[#E7E7E2] dark:divide-[#232730]">
+          <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
             {assignments.slice(0, 4).map((asg) => (
               <div
                 key={asg.id}
@@ -348,7 +348,7 @@ export const Dashboard: React.FC = () => {
                     className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                       asg.status === 'completed'
                         ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
-                        : 'border-[#D1D5DB] dark:border-[#374151] hover:border-[#FF8A00]'
+                        : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
                     }`}
                   >
                     {asg.status === 'completed' && (
@@ -360,7 +360,7 @@ export const Dashboard: React.FC = () => {
                       className={`text-sm font-semibold truncate ${
                         asg.status === 'completed'
                           ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
-                          : 'text-[#111827] dark:text-[#F8F8F6]'
+                          : 'text-[#171717] dark:text-[#F8F6F0]'
                       }`}
                     >
                       {asg.title}
@@ -392,22 +392,22 @@ export const Dashboard: React.FC = () => {
         </section>
 
         <div className="lg:col-span-6 space-y-6">
-          <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center justify-between gap-4 mb-4">
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Upcoming Exams &amp; Deadlines
               </h2>
-              <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Odd Sem 2026</span>
+              <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">Odd Sem 2026</span>
             </div>
 
             <div className="space-y-3">
               {examinations.slice(0, 3).map((exm) => (
                 <div
                   key={exm.id}
-                  className="flex items-center justify-between gap-4 p-3.5 rounded-lg bg-[#F8F8F6] dark:bg-[#171A21] border border-[#E7E7E2] dark:border-[#232730]"
+                  className="flex items-center justify-between gap-4 p-3.5 rounded-lg bg-[#F8F6F0] dark:bg-[#111318] border border-[#E6E2D8] dark:border-[#242933]"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] truncate">
+                    <div className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
                       {exm.courseCode} · {exm.courseName}
                     </div>
                     <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
@@ -415,7 +415,7 @@ export const Dashboard: React.FC = () => {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono-tabular text-sm font-bold text-[#FF8A00]">
+                    <div className="font-mono-tabular text-sm font-semibold text-[#FF8A00]">
                       {exm.daysRemaining}d
                     </div>
                     <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
@@ -427,19 +427,19 @@ export const Dashboard: React.FC = () => {
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Study Progress
               </h2>
-              <span className="font-mono-tabular text-sm font-bold text-[#2E9B6B]">
+              <span className="font-mono-tabular text-sm font-semibold text-[#2E9B6B]">
                 {studyCompletionPct}%
               </span>
             </div>
             <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-3.5">
               {completedStudyTasks} of {studyTasks.length} scheduled study blocks completed
             </p>
-            <div className="w-full h-2.5 rounded-sm bg-[#E7E7E2] dark:bg-[#232730] overflow-hidden">
+            <div className="w-full h-2.5 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
               <div
                 className="h-full bg-[#2E9B6B] transition-all duration-500 ease-out"
                 style={{ width: `${studyCompletionPct}%` }}
@@ -451,15 +451,15 @@ export const Dashboard: React.FC = () => {
 
       {/* RECENT NOTIFICATIONS + RELEVANT CAMPUS EVENTS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+            <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
               Recent Notifications
             </h2>
             <button
               type="button"
               onClick={() => navigate('/notifications')}
-              className="text-xs font-semibold text-[#FF8A00] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:underline cursor-pointer"
             >
               View center
             </button>
@@ -470,10 +470,10 @@ export const Dashboard: React.FC = () => {
                 key={ntf.id}
                 type="button"
                 onClick={() => navigate(ntf.actionRoute || '/notifications')}
-                className="w-full text-left p-4 rounded-lg border border-[#E7E7E2] dark:border-[#232730] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
+                className="w-full text-left p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] hover:border-[#FF8A00]/65 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#171717] dark:text-[#F8F6F0]">
                     {ntf.category === 'Conflict' || ntf.category === 'Attendance' ? (
                       <AlertTriangle className="w-3.5 h-3.5 text-[#E94F4F]" aria-hidden="true" />
                     ) : (
@@ -483,7 +483,7 @@ export const Dashboard: React.FC = () => {
                   </span>
                   <span>{ntf.timestamp}</span>
                 </div>
-                <p className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                <p className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
                   {ntf.title}
                 </p>
                 <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1 line-clamp-2 leading-relaxed">
@@ -494,15 +494,15 @@ export const Dashboard: React.FC = () => {
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+            <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
               Relevant Campus Events
             </h2>
             <button
               type="button"
               onClick={() => navigate('/events')}
-              className="text-xs font-semibold text-[#FF8A00] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:underline cursor-pointer"
             >
               Explore events
             </button>
@@ -511,7 +511,7 @@ export const Dashboard: React.FC = () => {
             {events.slice(0, 3).map((evt) => (
               <div
                 key={evt.id}
-                className="flex items-center gap-4 p-3.5 rounded-lg border border-[#E7E7E2] dark:border-[#232730]"
+                className="flex items-center gap-4 p-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933]"
               >
                 <SafeImage
                   src={evt.imageUrl}
@@ -523,7 +523,7 @@ export const Dashboard: React.FC = () => {
                   <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                     {evt.category} · {evt.date}
                   </div>
-                  <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] truncate mt-0.5">
+                  <h3 className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] truncate mt-0.5">
                     {evt.title}
                   </h3>
                   <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 truncate">

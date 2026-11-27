@@ -53,14 +53,14 @@ const FEATURES: FeatureItem[] = [
     num: '01.',
     title: 'Document Intelligence & Conflict Detection',
     description:
-      'Upload semester exam notices, circulars, and syllabi. Campus Copilot extracts dates, flags overlapping viva or exam slots, and highlights policy exceptions.',
+      'Upload semester exam notices, circulars, and syllabi. CampusOrbit extracts dates, flags overlapping viva or exam slots, and highlights policy exceptions.',
     metric: 'Cross-checks multi-page PDFs in seconds',
     span: 'lg:col-span-2',
     icon: 'search',
   },
   {
     num: '02.',
-    title: 'Citation-Backed AI Copilot',
+    title: 'Citation-Backed Academic AI',
     description:
       'Ask natural questions about attendance rules, pending labs, or exam venues and receive structured answers linked to exact page excerpts.',
     metric: 'Every answer grounded in campus circulars',
@@ -202,7 +202,7 @@ function renderFeatureIcon(kind: FeatureItem['icon']) {
   }
 }
 
-export const CampusCopilotDemo: React.FC = () => {
+export const CampusOrbitDemo: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [courses, setCourses] = useState<CourseAttendance[]>(INITIAL_COURSES);
   const [selectedQueryId, setSelectedQueryId] = useState<string>(QUERY_SAMPLES[0].id);
@@ -231,9 +231,9 @@ export const CampusCopilotDemo: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F8F6] text-[#111827]">
+    <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#171717]">
       {/* TOP BAR CONTRACT: 3 ZONES (Brand | 4 Links | 1 Primary CTA) */}
-      <header className="sticky top-0 z-40 bg-[#090B0E]/95 backdrop-blur-md text-white border-b border-white/10">
+      <header className="sticky top-0 z-40 bg-[#0B0D10]/95 backdrop-blur-md text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -241,7 +241,7 @@ export const CampusCopilotDemo: React.FC = () => {
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
             <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect width="36" height="36" rx="9" fill="#13161C" stroke="#232730" />
+              <rect width="36" height="36" rx="9" fill="#0B0D10" stroke="#242933" />
               <circle cx="18" cy="18" r="9" stroke="#FF8A00" strokeWidth="1.8" />
               <ellipse
                 cx="18"
@@ -255,8 +255,8 @@ export const CampusCopilotDemo: React.FC = () => {
               />
               <circle cx="27.5" cy="13.5" r="2.2" fill="#FF8A00" />
             </svg>
-            <span className="font-display text-base font-bold tracking-tight text-white">
-              Campus Copilot
+            <span className="font-display text-[22px] font-semibold tracking-tight text-white leading-none">
+              Campus<span className="italic text-[#FF8A00]">Orbit</span>
             </span>
           </button>
 
@@ -298,7 +298,7 @@ export const CampusCopilotDemo: React.FC = () => {
             <button
               type="button"
               onClick={() => scrollToSection('preview')}
-              className="hidden sm:inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Try Interactive Demo</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -321,7 +321,7 @@ export const CampusCopilotDemo: React.FC = () => {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0F1115] px-6 py-4 space-y-2">
+          <div className="md:hidden border-t border-white/10 bg-[#15181D] px-6 py-4 space-y-2">
             {[
               { id: 'features', label: 'Capabilities' },
               { id: 'preview', label: 'Live Sandbox' },
@@ -345,7 +345,7 @@ export const CampusCopilotDemo: React.FC = () => {
         {/* SECTION 1: CINEMATIC COSMIC HERO */}
         <section
           id="home"
-          className="relative min-h-[640px] lg:min-h-[88vh] flex flex-col justify-between bg-[#090B0E] text-white overflow-hidden"
+          className="relative min-h-[640px] lg:min-h-[88vh] flex flex-col justify-between bg-[#0B0D10] text-white overflow-hidden"
         >
           {/* Animated Cosmic Earth, Orbital Rings & Twinkling Stars */}
           <div
@@ -371,7 +371,7 @@ export const CampusCopilotDemo: React.FC = () => {
               className="absolute right-[-12%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] lg:w-[620px] lg:h-[620px] rounded-full opacity-55"
               style={{
                 background:
-                  'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.28) 0%, rgba(255, 106, 42, 0.12) 40%, rgba(15, 17, 21, 0) 72%)',
+                  'radial-gradient(circle at 38% 42%, rgba(255, 138, 0, 0.28) 0%, rgba(255, 106, 42, 0.12) 40%, rgba(11, 13, 16, 0) 72%)',
               }}
             />
 
@@ -402,7 +402,7 @@ export const CampusCopilotDemo: React.FC = () => {
                 className="relative w-[210px] h-[210px] sm:w-[290px] sm:h-[290px] lg:w-[340px] lg:h-[340px] rounded-full overflow-hidden border border-[#FF8A00]/30 shadow-[0_0_60px_rgba(255,138,0,0.22)]"
                 style={{
                   background:
-                    'radial-gradient(circle at 28% 30%, #262A34 0%, #151820 55%, #090B0E 100%)',
+                    'radial-gradient(circle at 28% 30%, #262A34 0%, #151820 55%, #0B0D10 100%)',
                 }}
               >
                 <div className="absolute inset-y-0 left-0 w-[200%] flex animate-earth-spin opacity-85">
@@ -451,7 +451,7 @@ export const CampusCopilotDemo: React.FC = () => {
                   className="absolute inset-0 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle at 26% 32%, rgba(255, 180, 90, 0.14) 0%, rgba(15, 17, 21, 0.15) 42%, rgba(6, 7, 10, 0.88) 76%, rgba(4, 5, 7, 0.97) 100%)',
+                      'radial-gradient(circle at 26% 32%, rgba(255, 180, 90, 0.14) 0%, rgba(11, 13, 16, 0.15) 42%, rgba(6, 7, 10, 0.88) 76%, rgba(4, 5, 7, 0.97) 100%)',
                     boxShadow:
                       'inset 10px 6px 26px rgba(255, 138, 0, 0.35), inset -28px -18px 48px rgba(0, 0, 0, 0.92)',
                   }}
@@ -462,55 +462,55 @@ export const CampusCopilotDemo: React.FC = () => {
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#090B0E]/95 via-[#090B0E]/75 to-transparent pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-r from-[#0B0D10]/95 via-[#0B0D10]/75 to-transparent pointer-events-none"
           />
 
           <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-10 flex items-center justify-between gap-4">
-            <div className="text-xs font-semibold tracking-[0.2em] text-[#F4B740] uppercase">
-              Intelligent Campus Companion
+            <div className="text-eyebrow text-[#F4B740]">
+              THE FUTURE OF YOUR ACADEMIC UNIVERSE
             </div>
-            <div className="hidden sm:block text-xs text-white/65">
+            <div className="hidden sm:block text-meta text-white/60">
               Next.js App Router Showcase
             </div>
           </div>
 
-          <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-12">
+          <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 my-auto py-14">
             <div className="max-w-2xl">
-              <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06] text-balance mb-6">
+              <h1 className="heading-hero text-balance mb-6">
                 YOUR CAMPUS.
                 <br />
-                YOUR <span className="text-[#FF8A00]">UNIVERSE.</span>
+                YOUR <span className="italic text-[#FF8A00]">UNIVERSE.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-white/85 leading-relaxed max-w-xl mb-9">
-                Meet Campus Copilot – your intelligent academic companion. Manage your studies,
+              <p className="text-base sm:text-[17px] text-white/80 leading-relaxed max-w-xl mb-10">
+                Meet CampusOrbit — your intelligent academic companion. Manage your studies,
                 understand college documents, track attendance thresholds, and experience a smarter
-                campus journey from one platform.
+                campus journey from one editorial workspace.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => scrollToSection('preview')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 shadow-[0_4px_20px_rgba(255,138,0,0.3)] text-sm font-semibold tracking-wide text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-3 rounded-lg bg-[#FF8A00] hover:bg-[#FF6A2A] hover:-translate-y-0.5 shadow-[0_4px_20px_rgba(255,138,0,0.28)] text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
                 >
-                  <span>LAUNCH SANDBOX</span>
+                  <span>Launch Sandbox</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => scrollToSection('features')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-semibold tracking-wide text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg border border-white/25 bg-white/[0.06] hover:bg-white/[0.12] hover:-translate-y-0.5 text-sm font-medium text-white transition-all duration-150 whitespace-nowrap cursor-pointer"
                 >
-                  EXPLORE CAPABILITIES
+                  Explore Capabilities
                 </button>
               </div>
             </div>
           </div>
 
           <div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-6">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/75">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
               <span>One intelligent companion for your entire academic journey</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <span className="text-[#F4B740]">Independent Next.js + React + TypeScript build</span>
@@ -528,15 +528,16 @@ export const CampusCopilotDemo: React.FC = () => {
         </section>
 
         {/* SECTION 2: CORE CAPABILITIES BENTO GRID */}
-        <section id="features" className="bg-[#F8F8F6] text-[#111827] py-20 px-6 sm:px-10">
+        <section id="features" className="bg-[#F8F6F0] text-[#171717] py-24 px-6 sm:px-10">
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#E7E7E2]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-8 border-b border-[#E6E2D8]">
               <div className="max-w-2xl">
-                <div className="text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-2">
+                <div className="text-eyebrow text-[#FF8A00] mb-3">
                   Platform Capabilities
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-                  Every academic workflow, unified in one intelligent workspace.
+                <h2 className="heading-section text-balance">
+                  Every academic workflow, unified in one{' '}
+                  <span className="italic text-[#FF8A00]">intelligent</span> workspace.
                 </h2>
               </div>
               <p className="text-sm sm:text-base text-[#6B7280] max-w-md leading-relaxed">
@@ -549,23 +550,23 @@ export const CampusCopilotDemo: React.FC = () => {
               {FEATURES.map((feat) => (
                 <article
                   key={feat.num}
-                  className={`rounded-xl border border-[#E7E7E2] bg-white p-7 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
+                  className={`rounded-xl border border-[#E6E2D8] bg-white p-7 flex flex-col justify-between transition-colors hover:border-[#FF8A00]/65 ${feat.span}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-5">
                       <span className="font-mono-tabular text-xs font-semibold text-[#6B7280]">
                         {feat.num}
                       </span>
-                      <div className="w-10 h-10 rounded-lg bg-[#F8F8F6] border border-[#E7E7E2] flex items-center justify-center text-[#FF8A00]">
+                      <div className="w-10 h-10 rounded-lg bg-[#F8F6F0] border border-[#E6E2D8] flex items-center justify-center text-[#FF8A00]">
                         {renderFeatureIcon(feat.icon)}
                       </div>
                     </div>
-                    <h3 className="font-display text-xl font-bold tracking-tight text-[#111827] mb-2.5">
+                    <h3 className="heading-card text-[#171717] mb-2.5">
                       {feat.title}
                     </h3>
-                    <p className="text-sm text-[#374151] leading-relaxed">{feat.description}</p>
+                    <p className="text-sm text-[#3F3F46] leading-relaxed">{feat.description}</p>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-[#E7E7E2] text-xs font-medium text-[#6B7280]">
+                  <div className="mt-6 pt-4 border-t border-[#E6E2D8] text-xs font-medium text-[#6B7280]">
                     {feat.metric}
                   </div>
                 </article>
@@ -577,40 +578,41 @@ export const CampusCopilotDemo: React.FC = () => {
         {/* SECTION 3: INTERACTIVE LIVE SANDBOX */}
         <section
           id="preview"
-          className="bg-white text-[#111827] py-20 px-6 sm:px-10 border-t border-[#E7E7E2]"
+          className="bg-white text-[#171717] py-24 px-6 sm:px-10 border-t border-[#E6E2D8]"
         >
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
               <div className="max-w-2xl">
-                <div className="text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-2">
+                <div className="text-eyebrow text-[#FF8A00] mb-3">
                   Interactive Next.js Preview
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-                  Test deterministic attendance math and citation-backed retrieval.
+                <h2 className="heading-section text-balance">
+                  Test deterministic attendance math and{' '}
+                  <span className="italic text-[#FF8A00]">citation-backed</span> retrieval.
                 </h2>
               </div>
               <div className="text-xs text-[#6B7280] font-medium">
-                Active USN Profile: <span className="font-mono-tabular text-[#111827]">1NT24CS084</span> · Semester 5
+                Active USN Profile: <span className="font-mono-tabular text-[#171717]">1NT24CS084</span> · Semester 5
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               {/* Attendance Calculator Panel */}
-              <div className="lg:col-span-6 rounded-xl border border-[#E7E7E2] bg-[#F8F8F6] p-6 flex flex-col justify-between">
+              <div className="lg:col-span-6 rounded-xl border border-[#E6E2D8] bg-[#F8F6F0] p-6 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-4 mb-5">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-[#111827]">
+                      <h3 className="heading-card text-[#171717]">
                         Attendance Guard (75% Rule)
                       </h3>
-                      <p className="text-xs text-[#6B7280] mt-0.5">
+                      <p className="text-meta text-[#6B7280] mt-0.5">
                         Click Attend or Skip to recalculate safe-skip margins live
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCourses(INITIAL_COURSES)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7E7E2] bg-white text-xs font-medium text-[#111827] hover:border-[#FF8A00] transition-colors shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E6E2D8] bg-white text-xs font-medium text-[#171717] hover:border-[#FF8A00] transition-colors shrink-0 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Reset</span>
@@ -636,23 +638,23 @@ export const CampusCopilotDemo: React.FC = () => {
                       return (
                         <div
                           key={course.code}
-                          className="rounded-lg border border-[#E7E7E2] bg-white p-4"
+                          className="rounded-lg border border-[#E6E2D8] bg-white p-4"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div className="min-w-0">
                               <span className="font-mono-tabular text-xs font-semibold text-[#6B7280] mr-2">
                                 {course.code}
                               </span>
-                              <span className="font-display text-sm font-bold text-[#111827]">
+                              <span className="font-display text-base font-semibold text-[#171717]">
                                 {course.name}
                               </span>
                             </div>
-                            <span className={`font-mono-tabular text-sm font-bold ${textColor}`}>
+                            <span className={`font-mono-tabular text-sm font-semibold ${textColor}`}>
                               {calc.pct.toFixed(1)}%
                             </span>
                           </div>
 
-                          <div className="h-2 w-full rounded-full bg-[#E7E7E2] overflow-hidden mb-3">
+                          <div className="h-2 w-full rounded-full bg-[#E6E2D8] overflow-hidden mb-3">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                               style={{ width: `${Math.min(100, calc.pct)}%` }}
@@ -661,7 +663,7 @@ export const CampusCopilotDemo: React.FC = () => {
 
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="text-xs text-[#6B7280]">
-                              <span className="font-mono-tabular text-[#111827] font-semibold">
+                              <span className="font-mono-tabular text-[#171717] font-semibold">
                                 {course.attended}/{course.total}
                               </span>{' '}
                               · <span className={textColor}>{calc.status}</span> · {calc.note}
@@ -671,14 +673,14 @@ export const CampusCopilotDemo: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleMarkClass(course.code, 1)}
-                                className="px-3 py-1.5 rounded-md bg-[#2E9B6B] hover:opacity-90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                                className="px-3 py-1.5 rounded-md bg-[#2E9B6B] hover:opacity-90 text-white text-xs font-medium whitespace-nowrap cursor-pointer"
                               >
                                 + Attend
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleMarkClass(course.code, 0)}
-                                className="px-3 py-1.5 rounded-md bg-[#E94F4F] hover:opacity-90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                                className="px-3 py-1.5 rounded-md bg-[#E94F4F] hover:opacity-90 text-white text-xs font-medium whitespace-nowrap cursor-pointer"
                               >
                                 + Skip
                               </button>
@@ -691,13 +693,13 @@ export const CampusCopilotDemo: React.FC = () => {
                 </div>
               </div>
 
-              {/* Citation-Backed Copilot Preview */}
-              <div className="lg:col-span-6 rounded-xl border border-[#232730] bg-[#0F1115] text-white p-6 flex flex-col justify-between">
+              {/* Citation-Backed CampusOrbit Preview */}
+              <div className="lg:col-span-6 rounded-xl border border-[#242933] bg-[#0B0D10] text-white p-6 flex flex-col justify-between">
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#F4B740] mb-1">
+                  <div className="text-eyebrow text-[#F4B740] mb-1.5">
                     Document RAG Preview
                   </div>
-                  <h3 className="font-display text-lg font-bold text-white mb-4">
+                  <h3 className="heading-card text-white mb-4">
                     Select a campus question to inspect grounded output
                   </h3>
 
@@ -712,7 +714,7 @@ export const CampusCopilotDemo: React.FC = () => {
                           className={`text-left px-3 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#FF8A00] border-[#FF8A00] text-white'
-                              : 'bg-[#171A21] border-[#232730] text-white/80 hover:border-white/30'
+                              : 'bg-[#15181D] border-[#242933] text-white/80 hover:border-white/30'
                           }`}
                         >
                           {sample.prompt}
@@ -721,13 +723,13 @@ export const CampusCopilotDemo: React.FC = () => {
                     })}
                   </div>
 
-                  <div className="rounded-lg border border-[#232730] bg-[#13161C] p-5 space-y-4">
+                  <div className="rounded-lg border border-[#242933] bg-[#15181D] p-5 space-y-4">
                     <div className="text-xs text-white/60">
                       Prompt: <span className="text-white font-medium">{activeQuery.prompt}</span>
                     </div>
                     <p className="text-sm text-white/90 leading-relaxed">{activeQuery.answer}</p>
 
-                    <div className="pt-3 border-t border-[#232730]">
+                    <div className="pt-3 border-t border-[#242933]">
                       <button
                         type="button"
                         onClick={() => setCitationOpen((v) => !v)}
@@ -750,7 +752,7 @@ export const CampusCopilotDemo: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#232730] flex flex-wrap items-center justify-between gap-3 text-xs text-white/60">
+                <div className="mt-6 pt-4 border-t border-[#242933] flex flex-wrap items-center justify-between gap-3 text-xs text-white/60">
                   <span>Rendered with Next.js App Router + React 19</span>
                   <span className="font-mono-tabular text-[#FF8A00]">USN 1NT24CS084</span>
                 </div>
@@ -760,19 +762,20 @@ export const CampusCopilotDemo: React.FC = () => {
         </section>
 
         {/* SECTION 4: MULTI-AGENT ARCHITECTURE */}
-        <section id="agents" className="bg-[#0F1115] text-white py-20 px-6 sm:px-10">
+        <section id="agents" className="bg-[#0B0D10] text-white py-24 px-6 sm:px-10">
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#232730]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#242933]">
               <div className="max-w-2xl">
-                <div className="text-xs font-semibold tracking-wider text-[#F4B740] uppercase mb-2">
+                <div className="text-eyebrow text-[#F4B740] mb-3">
                   Multi-Agent Intelligence
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-                  Purpose-built agents that verify instead of guessing.
+                <h2 className="heading-section text-balance">
+                  Purpose-built agents that{' '}
+                  <span className="italic text-[#FF8A00]">verify</span> instead of guessing.
                 </h2>
               </div>
               <p className="text-sm text-white/75 max-w-md leading-relaxed">
-                Select an agent to inspect how Campus Copilot separates circular retrieval from
+                Select an agent to inspect how CampusOrbit separates circular retrieval from
                 deterministic academic calculations.
               </p>
             </div>
@@ -788,12 +791,12 @@ export const CampusCopilotDemo: React.FC = () => {
                       onClick={() => setSelectedAgentIdx(index)}
                       className={`w-full text-left p-4 rounded-xl border transition-all duration-150 cursor-pointer ${
                         active
-                          ? 'bg-[#171A21] border-[#FF8A00] text-white'
-                          : 'bg-[#13161C] border-[#232730] text-white/75 hover:border-white/30 hover:text-white'
+                          ? 'bg-[#15181D] border-[#FF8A00] text-white'
+                          : 'bg-[#111318] border-[#242933] text-white/75 hover:border-white/30 hover:text-white'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-display text-base font-semibold">{agent.name}</span>
+                        <span className="font-display text-lg font-semibold">{agent.name}</span>
                         <span className="font-mono-tabular text-xs text-[#FF8A00]">
                           0{index + 1}
                         </span>
@@ -803,19 +806,19 @@ export const CampusCopilotDemo: React.FC = () => {
                 })}
               </div>
 
-              <div className="lg:col-span-7 rounded-xl border border-[#232730] bg-[#13161C] p-7 flex flex-col justify-between">
+              <div className="lg:col-span-7 rounded-xl border border-[#242933] bg-[#15181D] p-7 flex flex-col justify-between">
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#F4B740] mb-2">
+                  <div className="text-eyebrow text-[#F4B740] mb-2">
                     Active Agent Specification
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-white mb-3">
+                  <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white mb-3">
                     {activeAgent.name}
                   </h3>
                   <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
                     {activeAgent.role}
                   </p>
 
-                  <div className="space-y-4 pt-5 border-t border-[#232730]">
+                  <div className="space-y-4 pt-5 border-t border-[#242933]">
                     <div>
                       <div className="text-xs font-medium text-white/60 mb-1">Sample Query</div>
                       <p className="text-sm font-medium text-white">“{activeAgent.sampleQuery}”</p>
@@ -834,44 +837,46 @@ export const CampusCopilotDemo: React.FC = () => {
         </section>
 
         {/* SECTION 5: NEXT.JS ARCHITECTURE SUMMARY */}
-        <section id="architecture" className="bg-[#F8F8F6] text-[#111827] py-20 px-6 sm:px-10">
+        <section id="architecture" className="bg-[#F8F6F0] text-[#171717] py-24 px-6 sm:px-10">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#FF8A00] uppercase mb-3">
+              <div className="inline-flex items-center gap-2 text-eyebrow text-[#FF8A00] mb-3">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Independent Next.js Module</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance mb-4">
-                Built cleanly with Next.js App Router alongside the core workspace.
+              <h2 className="heading-section text-balance mb-4">
+                Built cleanly with Next.js App Router alongside the{' '}
+                <span className="italic text-[#FF8A00]">core</span> workspace.
               </h2>
-              <p className="text-base text-[#374151] leading-relaxed">
-                This standalone Next.js frontend uses App Router (`app/layout.tsx` and
-                `app/page.tsx`), TypeScript, and Tailwind CSS inside `nextjs-version/` with zero
-                changes to the primary React + Vite + Flask REST workspace.
+              <p className="text-base text-[#3F3F46] leading-relaxed">
+                This standalone Next.js frontend uses App Router (<code>app/layout.tsx</code> and{' '}
+                <code>app/page.tsx</code>), TypeScript, and Tailwind CSS inside{' '}
+                <code>nextjs-version/</code> while keeping the primary React + Vite + Flask REST
+                workspace intact.
               </p>
             </div>
 
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-                <div className="font-display text-2xl font-bold text-[#111827] mb-1">App Router</div>
+              <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+                <div className="font-display text-2xl font-semibold text-[#171717] mb-1">App Router</div>
                 <div className="text-xs font-medium text-[#6B7280]">
                   Server layout &amp; client interactivity
                 </div>
               </div>
-              <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-                <div className="font-display text-2xl font-bold text-[#FF8A00] mb-1">TypeScript</div>
+              <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+                <div className="font-display text-2xl font-semibold text-[#FF8A00] mb-1">TypeScript</div>
                 <div className="text-xs font-medium text-[#6B7280]">
                   Strict typed models &amp; components
                 </div>
               </div>
-              <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-                <div className="font-display text-2xl font-bold text-[#111827] mb-1">Tailwind v4</div>
+              <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+                <div className="font-display text-2xl font-semibold text-[#171717] mb-1">Tailwind v4</div>
                 <div className="text-xs font-medium text-[#6B7280]">
-                  Consistent Campus Copilot palette
+                  Consistent CampusOrbit palette
                 </div>
               </div>
-              <div className="rounded-xl border border-[#E7E7E2] bg-white p-6">
-                <div className="font-display text-2xl font-bold text-[#2E9B6B] mb-1">Port 3001</div>
+              <div className="rounded-xl border border-[#E6E2D8] bg-white p-6">
+                <div className="font-display text-2xl font-semibold text-[#2E9B6B] mb-1">Port 3001</div>
                 <div className="text-xs font-medium text-[#6B7280]">
                   Runs independently from Vite
                 </div>
@@ -882,10 +887,12 @@ export const CampusCopilotDemo: React.FC = () => {
       </main>
 
       {/* QUIET FOOTER */}
-      <footer className="bg-[#0F1115] text-white border-t border-[#232730] py-10 px-6 sm:px-10">
+      <footer className="bg-[#0B0D10] text-white border-t border-[#242933] py-12 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="font-display text-base font-bold text-white">Campus Copilot</div>
+            <div className="font-display text-[22px] font-semibold text-white">
+              Campus<span className="italic text-[#FF8A00]">Orbit</span>
+            </div>
             <p className="text-xs text-white/60">
               Your Campus. Your Universe. · Independent Next.js App Router Edition
             </p>
@@ -926,3 +933,5 @@ export const CampusCopilotDemo: React.FC = () => {
     </div>
   );
 };
+
+export const CampusCopilotDemo = CampusOrbitDemo;

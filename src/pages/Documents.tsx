@@ -92,13 +92,13 @@ export const Documents: React.FC = () => {
       {/* UPLOAD & DOCUMENT INTELLIGENCE TOP ROW */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
         {/* Upload Dropzone */}
-        <section className="lg:col-span-5 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6 flex flex-col justify-between">
+        <section className="lg:col-span-5 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Upload Campus PDF
               </h2>
-              <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">PDF Ingestion</span>
+              <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">PDF Ingestion</span>
             </div>
 
             <div className="mb-4">
@@ -112,7 +112,7 @@ export const Documents: React.FC = () => {
                 id="upload-category"
                 value={uploadCategory}
                 onChange={(e) => setUploadCategory(e.target.value as DocumentCategory)}
-                className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21] text-[#111827] dark:text-white focus:border-[#FF8A00] focus:outline-none"
+                className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-[#171717] dark:text-white focus:border-[#FF8A00] focus:outline-none"
               >
                 {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                   <option key={cat} value={cat}>
@@ -136,7 +136,7 @@ export const Documents: React.FC = () => {
               className={`rounded-xl border-2 border-dashed p-7 text-center transition-colors ${
                 isDragging
                   ? 'border-[#FF8A00] bg-[#FF8A00]/8'
-                  : 'border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21]'
+                  : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
               }`}
             >
               <input
@@ -156,10 +156,10 @@ export const Documents: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <div className="w-11 h-11 rounded-lg bg-[#0F1115] text-[#FF8A00] flex items-center justify-center mx-auto mb-3">
+                  <div className="w-11 h-11 rounded-lg bg-[#0B0D10] text-[#FF8A00] flex items-center justify-center mx-auto mb-3">
                     <FileUp className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <p className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] mb-1">
+                  <p className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] mb-1">
                     Drag and drop a PDF notice here
                   </p>
                   <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
@@ -179,15 +179,15 @@ export const Documents: React.FC = () => {
         </section>
 
         {/* DOCUMENT INTELLIGENCE INSIGHTS */}
-        <section className="lg:col-span-7 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-7 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
-                DOCUMENT INTELLIGENCE
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
+                Document Intelligence
               </h2>
             </div>
-            <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+            <span className="text-meta text-[#6B7280] dark:text-[#9CA3AF]">
               Extracted from {documents.length} circulars
             </span>
           </div>
@@ -201,7 +201,7 @@ export const Documents: React.FC = () => {
                     ? 'border-[#E94F4F]/45 bg-[#E94F4F]/6'
                     : ins.severity === 'warning'
                     ? 'border-[#F4B740]/50 bg-[#F4B740]/8'
-                    : 'border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21]'
+                    : 'border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
@@ -225,10 +225,10 @@ export const Documents: React.FC = () => {
                     {ins.dateLabel}
                   </span>
                 </div>
-                <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F8F8F6] mb-1">
+                <h3 className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0] mb-1">
                   {ins.title}
                 </h3>
-                <p className="text-xs text-[#374151] dark:text-[#D1D5DB] leading-relaxed mb-2">
+                <p className="text-xs text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-2">
                   {ins.detail}
                 </p>
                 <div className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] truncate">
@@ -252,8 +252,8 @@ export const Documents: React.FC = () => {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#0F1115] dark:bg-white text-white dark:text-[#111827]'
-                    : 'bg-white dark:bg-[#13161C] border border-[#E7E7E2] dark:border-[#232730] text-[#374151] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
+                    ? 'bg-[#0B0D10] dark:bg-white text-white dark:text-[#171717]'
+                    : 'bg-white dark:bg-[#15181D] border border-[#E6E2D8] dark:border-[#242933] text-[#3F3F46] dark:text-[#D1D5DB] hover:border-[#FF8A00]'
                 }`}
               >
                 {cat}
@@ -301,13 +301,13 @@ export const Documents: React.FC = () => {
                   className={`w-full text-left rounded-xl border p-4 transition-colors cursor-pointer ${
                     selected
                       ? 'border-[#FF8A00] bg-[#FFFBF5] dark:bg-[#1A1612]'
-                      : 'border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] hover:border-[#FF8A00]/65'
+                      : 'border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] hover:border-[#FF8A00]/65'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <FileText className="w-4 h-4 text-[#FF8A00] shrink-0" aria-hidden="true" />
-                      <h3 className="font-display text-sm font-bold text-[#111827] dark:text-[#F8F8F6] truncate">
+                      <h3 className="font-display text-base font-semibold text-[#171717] dark:text-[#F8F6F0] truncate">
                         {doc.title}
                       </h3>
                     </div>
@@ -338,14 +338,14 @@ export const Documents: React.FC = () => {
         </section>
 
         {/* PDF Preview Panel */}
-        <section className="lg:col-span-6 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-6 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           {activeDoc ? (
             <div>
-              <div className="pb-4 mb-5 border-b border-[#E7E7E2] dark:border-[#232730]">
+              <div className="pb-4 mb-5 border-b border-[#E6E2D8] dark:border-[#242933]">
                 <div className="text-xs font-semibold text-[#FF8A00] mb-1">
                   PDF Document Preview · {activeDoc.category}
                 </div>
-                <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+                <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                   {activeDoc.title}
                 </h2>
                 <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
@@ -353,22 +353,22 @@ export const Documents: React.FC = () => {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21] p-5 mb-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+              <div className="rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] p-5 mb-5">
+                <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
                   Extracted Document Summary
                 </div>
-                <p className="text-sm text-[#374151] dark:text-[#D1D5DB] leading-relaxed mb-4">
+                <p className="text-sm text-[#3F3F46] dark:text-[#D1D5DB] leading-relaxed mb-4">
                   {activeDoc.summary}
                 </p>
 
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] mb-2">
+                <div className="text-eyebrow text-[#6B7280] dark:text-[#9CA3AF] mb-2">
                   Key Indexed Clauses
                 </div>
                 <ul className="space-y-2.5">
                   {activeDoc.keyClauses.map((clause, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[#111827] dark:text-[#F8F8F6]"
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[#171717] dark:text-[#F8F6F0]"
                     >
                       <CheckCircle2
                         className="w-4 h-4 text-[#2E9B6B] mt-0.5 shrink-0"
@@ -386,7 +386,7 @@ export const Documents: React.FC = () => {
                   <span>Full PDF byte rendering activates with Flask storage</span>
                 </span>
                 <PrimaryButton size="sm" onClick={() => navigate('/chat')}>
-                  <span>Ask Copilot About This PDF</span>
+                  <span>Ask CampusOrbit About This PDF</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </PrimaryButton>
               </div>

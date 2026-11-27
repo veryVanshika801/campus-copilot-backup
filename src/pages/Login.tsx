@@ -97,16 +97,16 @@ export const Login: React.FC = () => {
 
   return (
     <AuthLayout>
-      <div className="rounded-2xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-7 sm:p-9">
+      <div className="rounded-2xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-7 sm:p-9">
         <div className="mb-7">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FF8A00] mb-2">
+          <p className="text-eyebrow text-[#FF8A00] mb-2">
             USN Academic Access
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827] dark:text-[#F8F8F6]">
-            Welcome Back!
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#F8F6F0]">
+            Welcome <span className="italic text-[#FF8A00]">Back</span>
           </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
-            Sign in with your University Seat Number (USN) to continue.
+          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-2 leading-relaxed">
+            Sign in with your University Seat Number (USN) to enter CampusOrbit.
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export const Login: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 text-[#6B7280] hover:text-[#111827] dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-[#6B7280] hover:text-[#171717] dark:hover:text-white cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -156,12 +156,12 @@ export const Login: React.FC = () => {
           />
 
           <div className="flex items-center justify-between gap-3 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs text-[#374151] dark:text-[#D1D5DB] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#3F3F46] dark:text-[#D4D4D8] cursor-pointer">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-[#E7E7E2] accent-[#FF8A00]"
+                className="w-4 h-4 rounded border-[#E6E2D8] accent-[#FF8A00]"
               />
               <span>Remember me</span>
             </label>
@@ -169,21 +169,21 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => setForgotOpen(true)}
-              className="text-xs font-semibold text-[#FF8A00] hover:text-[#FF6A2A] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#FF8A00] hover:text-[#FF6A2A] hover:underline cursor-pointer"
             >
               Forgot password?
             </button>
           </div>
 
           <PrimaryButton type="submit" fullWidth size="lg" loading={loading} className="mt-2">
-            SIGN IN
+            Sign In
           </PrimaryButton>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[#6B7280]">
-          <div className="h-px flex-1 bg-[#E7E7E2] dark:bg-[#232730]" />
+        <div className="my-5 flex items-center gap-3 text-meta text-[#6B7280]">
+          <div className="h-px flex-1 bg-[#E6E2D8] dark:bg-[#242933]" />
           <span>or</span>
-          <div className="h-px flex-1 bg-[#E7E7E2] dark:bg-[#232730]" />
+          <div className="h-px flex-1 bg-[#E6E2D8] dark:bg-[#242933]" />
         </div>
 
         <div className="space-y-2.5">
@@ -224,14 +224,14 @@ export const Login: React.FC = () => {
             type="button"
             onClick={handleDemoAccess}
             disabled={loading}
-            className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/55 bg-[#FF8A00]/8 hover:bg-[#FF8A00]/15 text-xs font-semibold text-[#FF8A00] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/55 bg-[#FF8A00]/8 hover:bg-[#FF8A00]/15 text-xs font-medium text-[#FF8A00] flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Enter Demo Workspace (Mock USN: 1NT24CS084)</span>
           </button>
         </div>
 
-        <p className="text-center text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-6">
+        <p className="text-center text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-6">
           Don&apos;t have an account?{' '}
           <Link to="/signup" className="font-semibold text-[#FF8A00] hover:underline">
             Create an account

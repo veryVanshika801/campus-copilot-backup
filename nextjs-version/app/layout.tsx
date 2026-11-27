@@ -1,11 +1,34 @@
 import type { Metadata } from 'next';
+import { Cormorant_Garamond, JetBrains_Mono, Manrope } from 'next/font/google';
 import React from 'react';
 import './globals.css';
 
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'Campus Copilot – Your Intelligent Campus Companion (Next.js)',
+  title: 'CampusOrbit – Your Intelligent Campus Companion',
   description:
-    'Your Campus. Your Universe. One intelligent companion for your entire academic journey.',
+    'The Future of Your Academic Universe. Your Campus. Your Universe. One intelligent companion for your entire academic journey.',
   icons: {
     icon: '/favicon.svg',
   },
@@ -17,15 +40,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

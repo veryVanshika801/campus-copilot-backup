@@ -8,13 +8,13 @@ export const NotFound: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#0F1115] text-white flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-screen bg-[#0B0D10] text-white flex flex-col items-center justify-center px-6 text-center">
       <div className="mb-8">
         <BrandLogo />
       </div>
       <div className="font-mono-tabular text-sm font-semibold text-[#FF8A00] mb-2">404</div>
-      <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-4">
-        Coordinates Not Found
+      <h1 className="heading-section tracking-tight mb-4">
+        Coordinates <span className="italic text-[#FF8A00]">Not Found</span>
       </h1>
       <p className="text-sm sm:text-base text-white/75 max-w-md mb-8 leading-relaxed">
         The campus route you requested does not exist. Return to the homepage or open your USN
@@ -27,7 +27,7 @@ export const NotFound: React.FC = () => {
         </PrimaryButton>
         <SecondaryButton
           onClick={() => navigate('/dashboard')}
-          className="bg-[#171A21] border-[#2A2F3A] text-white hover:bg-[#232730]"
+          className="bg-[#15181D] border-[#242933] text-white hover:bg-[#1E222A]"
         >
           Open Dashboard
         </SecondaryButton>

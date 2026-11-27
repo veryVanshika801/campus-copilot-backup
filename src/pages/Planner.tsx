@@ -179,12 +179,12 @@ export const Planner: React.FC = () => {
       />
 
       {/* AI STUDY PLAN GENERATOR */}
-      <section className="rounded-2xl bg-[#0F1115] text-white border border-[#232730] p-6 sm:p-7 mb-7">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F4B740] mb-2">
+      <section className="rounded-2xl bg-[#0B0D10] text-white border border-[#242933] p-6 sm:p-8 mb-8">
+        <div className="flex items-center gap-2 text-eyebrow text-[#F4B740] mb-2.5">
           <Sparkles className="w-3.5 h-3.5 text-[#FF8A00]" aria-hidden="true" />
           <span>AI Study Plan Generator (Sample Preview)</span>
         </div>
-        <h2 className="font-display text-xl font-bold mb-4">
+        <h2 className="font-display text-2xl sm:text-[26px] font-semibold leading-tight mb-5">
           Turn an upcoming exam into structured revision blocks
         </h2>
 
@@ -195,7 +195,7 @@ export const Planner: React.FC = () => {
             onChange={(e) => setAiPrompt(e.target.value)}
             aria-label="Study plan generation prompt"
             placeholder="e.g., Generate a study plan for my upcoming DBMS examination."
-            className="flex-1 min-h-[44px] px-4 py-2 rounded-lg border border-[#232730] bg-[#171A21] text-sm text-white placeholder:text-white/50 focus:border-[#FF8A00] focus:outline-none"
+            className="flex-1 min-h-[44px] px-4 py-2 rounded-lg border border-[#242933] bg-[#15181D] text-sm text-white placeholder:text-white/50 focus:border-[#FF8A00] focus:outline-none"
           />
           <PrimaryButton type="submit" size="lg" loading={generatingPlan}>
             Generate Plan
@@ -209,7 +209,7 @@ export const Planner: React.FC = () => {
         )}
 
         {generatedPreview && !generatingPlan && (
-          <div className="mt-5 pt-5 border-t border-[#232730]">
+          <div className="mt-5 pt-5 border-t border-[#242933]">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <span className="text-xs font-semibold text-[#F4B740]">
                 Generated 3-Session Revision Schedule
@@ -227,7 +227,7 @@ export const Planner: React.FC = () => {
               {generatedPreview.map((blk) => (
                 <div
                   key={blk.id}
-                  className="rounded-lg border border-[#232730] bg-[#171A21] p-4"
+                  className="rounded-lg border border-[#242933] bg-[#15181D] p-4"
                 >
                   <div className="text-xs text-[#FF8A00] font-semibold mb-1">
                     {blk.day} · {blk.timeSlot}
@@ -245,18 +245,18 @@ export const Planner: React.FC = () => {
 
       {/* MAIN GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
-        <section className="lg:col-span-7 rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+        <section className="lg:col-span-7 rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Weekly Study Schedule
               </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+              <p className="text-meta text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
                 {completedCount} of {studyTasks.length} study blocks completed
               </p>
             </div>
 
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F8F6] dark:bg-[#1A1E26] self-start sm:self-auto">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F6F0] dark:bg-[#111318] self-start sm:self-auto">
               {(['all', 'pending', 'completed'] as const).map((filterKey) => (
                 <button
                   key={filterKey}
@@ -264,8 +264,8 @@ export const Planner: React.FC = () => {
                   onClick={() => setTaskFilter(filterKey)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
                     taskFilter === filterKey
-                      ? 'bg-white dark:bg-[#13161C] text-[#111827] dark:text-white shadow-sm'
-                      : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#15181D] text-[#171717] dark:text-white shadow-sm'
+                      : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#171717] dark:hover:text-white'
                   }`}
                 >
                   {filterKey}
@@ -281,13 +281,13 @@ export const Planner: React.FC = () => {
               onChange={(e) => setNewTaskTitle(e.target.value)}
               placeholder="Add a study task..."
               aria-label="New study task title"
-              className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21] text-sm text-[#111827] dark:text-white placeholder:text-[#6B7280] focus:border-[#FF8A00] focus:outline-none"
+              className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-sm text-[#171717] dark:text-white placeholder:text-[#6B7280] focus:border-[#FF8A00] focus:outline-none"
             />
             <select
               value={newTaskCourse}
               onChange={(e) => setNewTaskCourse(e.target.value)}
               aria-label="Course code"
-              className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21] text-xs font-medium text-[#111827] dark:text-white"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-xs font-medium text-[#171717] dark:text-white"
             >
               <option value="CS501">CS501</option>
               <option value="CS502">CS502</option>
@@ -299,7 +299,7 @@ export const Planner: React.FC = () => {
               value={newTaskDay}
               onChange={(e) => setNewTaskDay(e.target.value)}
               aria-label="Day of study task"
-              className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E7E7E2] dark:border-[#2A2F3A] bg-[#F8F8F6] dark:bg-[#171A21] text-xs font-medium text-[#111827] dark:text-white"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318] text-xs font-medium text-[#171717] dark:text-white"
             >
               <option value="Today">Today</option>
               <option value="Saturday">Saturday</option>
@@ -322,7 +322,7 @@ export const Planner: React.FC = () => {
               {filteredTasks.map((task) => (
                 <div
                   key={task.id}
-                  className="flex items-start justify-between gap-4 p-4 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6]/70 dark:bg-[#171A21]"
+                  className="flex items-start justify-between gap-4 p-4 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0]/70 dark:bg-[#111318]"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <button
@@ -332,7 +332,7 @@ export const Planner: React.FC = () => {
                       className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                         task.completed
                           ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
-                          : 'border-[#D1D5DB] dark:border-[#374151] hover:border-[#FF8A00]'
+                          : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
                       }`}
                     >
                       {task.completed && <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -342,7 +342,7 @@ export const Planner: React.FC = () => {
                         className={`text-sm font-semibold ${
                           task.completed
                             ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
-                            : 'text-[#111827] dark:text-[#F8F8F6]'
+                            : 'text-[#171717] dark:text-[#F8F6F0]'
                         }`}
                       >
                         {task.title}
@@ -366,10 +366,10 @@ export const Planner: React.FC = () => {
         </section>
 
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center gap-2 mb-4">
               <CalendarClock className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Examination Countdown
               </h2>
             </div>
@@ -378,13 +378,13 @@ export const Planner: React.FC = () => {
               {examinations.map((exm) => (
                 <div
                   key={exm.id}
-                  className="p-3.5 rounded-lg border border-[#E7E7E2] dark:border-[#232730] bg-[#F8F8F6] dark:bg-[#171A21]"
+                  className="p-3.5 rounded-lg border border-[#E6E2D8] dark:border-[#242933] bg-[#F8F6F0] dark:bg-[#111318]"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-bold text-[#111827] dark:text-[#F8F8F6]">
+                    <span className="text-sm font-semibold text-[#171717] dark:text-[#F8F6F0]">
                       {exm.courseCode} · {exm.courseName}
                     </span>
-                    <span className="font-mono-tabular text-xs font-bold text-[#FF8A00] shrink-0">
+                    <span className="font-mono-tabular text-xs font-semibold text-[#FF8A00] shrink-0">
                       {exm.daysRemaining} days
                     </span>
                   </div>
@@ -396,10 +396,10 @@ export const Planner: React.FC = () => {
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+          <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
             <div className="flex items-center gap-2 mb-4">
               <BookOpen className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+              <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
                 Subject-Wise Study Goals
               </h2>
             </div>
@@ -409,14 +409,14 @@ export const Planner: React.FC = () => {
                 return (
                   <div key={goal.id}>
                     <div className="flex items-center justify-between gap-3 text-xs mb-1.5">
-                      <span className="font-semibold text-[#111827] dark:text-[#F8F8F6]">
+                      <span className="font-semibold text-[#171717] dark:text-[#F8F6F0]">
                         {goal.courseCode} · {goal.courseName}
                       </span>
                       <span className="font-mono-tabular text-[#6B7280] dark:text-[#9CA3AF]">
                         {goal.completedHours} / {goal.targetHours} hrs
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-sm bg-[#E7E7E2] dark:bg-[#232730] overflow-hidden">
+                    <div className="w-full h-2 rounded-sm bg-[#E6E2D8] dark:bg-[#242933] overflow-hidden">
                       <div
                         className="h-full bg-[#FF8A00] transition-all duration-500 ease-out"
                         style={{ width: `${pct}%` }}
@@ -431,14 +431,14 @@ export const Planner: React.FC = () => {
       </div>
 
       {/* ASSIGNMENT DEADLINES LIST */}
-      <section className="rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6">
+      <section className="rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6">
         <div className="flex items-center gap-2 mb-4">
           <Clock className="w-4 h-4 text-[#FF8A00]" aria-hidden="true" />
-          <h2 className="font-display text-lg font-bold text-[#111827] dark:text-[#F8F8F6]">
+          <h2 className="heading-card text-[#171717] dark:text-[#F8F6F0]">
             Assignment Deadlines
           </h2>
         </div>
-        <div className="divide-y divide-[#E7E7E2] dark:divide-[#232730]">
+        <div className="divide-y divide-[#E6E2D8] dark:divide-[#242933]">
           {assignments.map((asg) => (
             <div
               key={asg.id}
@@ -452,7 +452,7 @@ export const Planner: React.FC = () => {
                   className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
                     asg.status === 'completed'
                       ? 'bg-[#2E9B6B] border-[#2E9B6B] text-white'
-                      : 'border-[#D1D5DB] dark:border-[#374151] hover:border-[#FF8A00]'
+                      : 'border-[#D1D5DB] dark:border-[#3F3F46] hover:border-[#FF8A00]'
                   }`}
                 >
                   {asg.status === 'completed' && (
@@ -464,7 +464,7 @@ export const Planner: React.FC = () => {
                     className={`text-sm font-semibold ${
                       asg.status === 'completed'
                         ? 'line-through text-[#6B7280] dark:text-[#9CA3AF]'
-                        : 'text-[#111827] dark:text-[#F8F8F6]'
+                        : 'text-[#171717] dark:text-[#F8F6F0]'
                     }`}
                   >
                     {asg.title}

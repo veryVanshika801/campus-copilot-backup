@@ -48,12 +48,12 @@ export const StatCard: React.FC<StatCardProps> = ({
     <Wrapper
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`text-left w-full h-full rounded-xl border border-[#E7E7E2] dark:border-[#232730] bg-white dark:bg-[#13161C] p-6 flex flex-col justify-between transition-all duration-150 ${
+      className={`text-left w-full h-full rounded-xl border border-[#E6E2D8] dark:border-[#242933] bg-white dark:bg-[#15181D] p-6 flex flex-col justify-between transition-all duration-150 ${
         onClick ? 'hover:border-[#FF8A00]/65 hover:-translate-y-0.5 cursor-pointer' : ''
       }`}
     >
       <div className="flex items-start justify-between gap-4 mb-5">
-        <span className="text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF] leading-snug">
+        <span className="text-[13px] font-medium tracking-[0.01em] text-[#6B7280] dark:text-[#9CA3AF] leading-snug">
           {title}
         </span>
         <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${styles.iconWrap}`}>
@@ -61,10 +61,10 @@ export const StatCard: React.FC<StatCardProps> = ({
         </div>
       </div>
       <div>
-        <div className="font-display text-3xl font-bold tabular-nums tracking-tight text-[#111827] dark:text-[#F8F8F6] mb-1.5">
+        <div className="font-display text-[34px] font-semibold leading-none tabular-nums tracking-tight text-[#171717] dark:text-[#F8F6F0] mb-2">
           {value}
         </div>
-        <p className={`text-xs font-medium ${styles.subAccent}`}>{subtitle}</p>
+        <p className={`text-meta font-medium ${styles.subAccent}`}>{subtitle}</p>
       </div>
     </Wrapper>
   );

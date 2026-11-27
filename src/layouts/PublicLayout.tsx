@@ -15,7 +15,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
   const [collapsed, setCollapsed] = useState(true);
 
   return (
-    <div className="min-h-screen bg-[#0F1115] text-white">
+    <div className="min-h-screen bg-[#0B0D10] text-white">
       <Sidebar
         mode="public"
         collapsed={collapsed}
